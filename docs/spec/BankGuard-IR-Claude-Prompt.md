@@ -1,4 +1,4 @@
-# Build BankGuard-IR | Implementation instructions for Codex
+# Build BankGuard-IR | Implementation instructions for Claude
 
 Act as the lead Python ML engineer and product engineer. Implement a working, local-first defensive incident investigation application in the current repository. Inspect existing code, instructions, tests and environment first. Preserve unrelated changes. Write a short milestone checklist in PLAN.md, then start coding immediately. Continue through the milestones, run tests and fix failures. Do not stop after scaffolding or produce only a design. Keep the app runnable after every milestone. If an optional dependency is unavailable, complete the independent work and report exactly what remains unverified.
 
