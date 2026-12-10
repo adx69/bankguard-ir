@@ -1,0 +1,80 @@
+# Detection and correlation. Bump `version` whenever a value changes.
+version = "rules-1.0.0"
+
+[collapse]
+# Repeats of one rule on one entity join the first alert if they fall inside this window.
+window_minutes = 60
+
+# points feed the rule-strength factor. behavioural = true means the anomaly model also sees this signal,
+# so the score removes the overlap instead of counting it twice.
+[rules."auth.failed_burst"]
+title = "Repeated failed logins"
+points = 10
+behavioural = false
+threshold = 4
+window_minutes = 15
+
+[rules."auth.new_device_login"]
+title = "Login from a device not seen before"
+points = 10
+behavioural = true
+min_history_logins = 5
+
+[rules."auth.unusual_hour"]
+title = "Login at an unusual hour"
+points = 6
+behavioural = true
+min_history_logins = 8
+max_hour_share = 0.03
+
+[rules."device.enrolled_before_payment"]
+title = "Payment soon after device enrolment"
+points = 9
+behavioural = false
+window_minutes = 60
+
+[rules."payment.amount_outlier"]
+title = "Amount far above this customer's usual payments"
+points = 10
+behavioural = true
+min_history_payments = 5
+robust_z = 6.0
+cold_start_amount_paise = 2500000
+
+[rules."payment.velocity"]
+title = "Several payments in a short time"
+points = 7
+behavioural = true
+threshold = 4
+window_minutes = 15
+
+[rules."payment.duplicate_settlement"]
+title = "Two settled payments share one order"
+points = 12
+behavioural = false
+window_minutes = 1440
+
+[rules."dispute.opened"]
+title = "Customer disputed a payment"
+points = 8
+behavioural = false
+
+[links]
+join_threshold = 0.5
+same_payment = 1.0
+same_session = 0.9
+same_order = 0.9
+same_user_device = 0.55
+same_user = 0.25
+same_device_other_user = 0.2
+same_ip = 0.1
+# Time closeness adds up to this much, falling to zero at the window edge.
+proximity = 0.2
+window_minutes = 120
+exact_window_days = 45
+
+[guards]
+# Applied to every merge, so a chain of links cannot grow without limit. Dispute alerts are exempt from the span.
+max_span_minutes = 360
+max_sessions = 3
+max_users_without_exact_link = 1
