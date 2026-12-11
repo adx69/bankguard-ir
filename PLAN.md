@@ -8,9 +8,9 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State:** planning complete, no application code yet.
-- **Next step:** M1, minimal slice (seeded ₹49,999 case, one deterministic check, cited report).
-- **Next failing test:** none written yet.
+- **State:** M1 data layer and M2 correlation/ranking done and tested. No UI or investigation yet.
+- **Next step:** M3 contracts, bundles and deterministic mode, then the browser slice that closes M1.
+- **Next failing test:** `tests/test_investigation.py` (not written yet).
 - **Recovery command:** `uv sync && uv run pytest -q`
 
 ## Milestones
@@ -21,17 +21,17 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - [ ] Package skeleton installs and `bankguard --help` runs
 
 ### M1 A working case, then data
-- [ ] Typed NDJSON adapters (auth, device, payment) and dispute record
-- [ ] Quarantine with reasons, raw record preservation, idempotent re-import
+- [x] Typed NDJSON adapters (auth, device, payment) and dispute record
+- [x] Quarantine with reasons, raw record preservation, idempotent re-import
 - [ ] Minimal slice: hero case opens in browser, one check runs, cited report exports
-- [ ] Seeded generator with `demo` and `benchmark` profiles, truth written outside the app's reach
+- [x] Seeded generator with `demo` and `benchmark` profiles, truth written outside the app's reach
 - **Exit check:** importing one fixture twice yields the same event IDs and one case
 
 ### M2 Correlation and ranking
-- [ ] Versioned rules, alerts, repeat collapse that keeps every original ID
-- [ ] Time-indexed candidates, weighted NetworkX graph, span/session/user guards, suppressed links kept
-- [ ] Prior-only features, cold start, Isolation Forest, frozen threshold, model metadata
-- [ ] 0–100 priority score with arithmetic and "Why not higher?"
+- [x] Versioned rules, alerts, repeat collapse that keeps every original ID
+- [x] Time-indexed candidates, weighted NetworkX graph, span/session/user guards, suppressed links kept
+- [x] Prior-only features, cold start, Isolation Forest, frozen threshold, model metadata
+- [x] 0–100 priority score with arithmetic and "Why not higher?"
 - **Exit check:** two people behind one IP stay separate; a later record cannot change an earlier feature row
 
 ### M3 Bounded investigation

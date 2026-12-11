@@ -21,7 +21,12 @@ dependencies = [
 bankguard = "bankguard.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "httpx", "ruff"]
+dev = [
+    "pytest",
+    "httpx",
+    "ruff",
+    "pytest-xdist>=3.9.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -32,7 +37,7 @@ packages = ["src/bankguard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -n 4 --dist loadfile"
 markers = ["slow: takes more than a few seconds"]
 
 [tool.ruff]

@@ -1,0 +1,68 @@
+# Priority score. Factor maxima add up to 100. Bump `version` whenever a value changes.
+version = "score-1.0.0"
+
+[factors.source_quality]
+title = "Source quality"
+max = 6
+prompt_minutes = 10
+
+[factors.rule_strength]
+title = "Rule strength"
+max = 22
+second_share = 0.5
+rest_share = 0.25
+
+[factors.behavioural_anomaly]
+title = "Behavioural anomaly"
+max = 20
+# Share of behavioural rule points treated as the same signal and removed here.
+overlap = 0.5
+
+[factors.cross_source]
+title = "Cross-source agreement"
+max = 12
+by_sources = [0, 0, 5, 9, 12]
+
+[factors.asset_sensitivity]
+title = "Amount at risk"
+max = 12
+bands_paise = [[10000000, 12], [2500000, 9], [500000, 6], [100000, 3], [0, 1]]
+
+[factors.scope]
+title = "Scope"
+max = 6
+per_extra = 2
+
+[factors.recency]
+title = "Recency"
+max = 6
+fades_after_hours = 72
+
+[factors.device_trust]
+title = "Device trust"
+max = 10
+weak_enrolment_hours = 24
+
+[factors.session_continuity]
+title = "Session continuity"
+max = 6
+
+[deductions.strong_enrolment]
+title = "Device enrolled with strong verification"
+points = 8
+
+[deductions.customer_approved]
+title = "Customer approved this exact payment"
+points = 10
+
+[deductions.familiar_payee]
+title = "Payee already well known to the customer"
+points = 4
+min_earlier_payments = 3
+
+[deductions.reversed]
+title = "Payment already reversed"
+points = 5
+
+[limits]
+max_deduction = 20
