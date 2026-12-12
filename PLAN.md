@@ -8,9 +8,11 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State:** M1 data layer and M2 correlation/ranking done and tested. No UI or investigation yet.
-- **Next step:** M3 contracts, bundles and deterministic mode, then the browser slice that closes M1.
-- **Next failing test:** `tests/test_investigation.py` (not written yet).
+- **State (2026-12-12):** M0, M2 and M3 done. M1 done except its browser view, which moves into M4. Work continues on the server; see [docs/handoff.md](docs/handoff.md).
+- **Verified:** 71 tests pass. `seed`, `train`, `incidents` and `investigate` run from a clean clone.
+- **Not verified:** any real local model, Docker, anything in a browser.
+- **Next step:** M4. Start with `web/app.py`: queue page with real stage counts, then the workspace.
+- **Next failing test:** `tests/test_web.py::test_queue_shows_actual_stage_counts` (not written yet).
 - **Recovery command:** `uv sync && uv run pytest -q`
 
 ## Milestones
@@ -18,12 +20,12 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 ### M0 Plan and structure
 - [x] Read spec, inspect environment
 - [x] Architecture, ADRs, CLAUDE.md, docs layout
-- [ ] Package skeleton installs and `bankguard --help` runs
+- [x] Package skeleton installs and `bankguard --help` runs
 
 ### M1 A working case, then data
 - [x] Typed NDJSON adapters (auth, device, payment) and dispute record
 - [x] Quarantine with reasons, raw record preservation, idempotent re-import
-- [ ] Minimal slice: hero case opens in browser, one check runs, cited report exports
+- [ ] Minimal slice: hero case opens in browser, one check runs, cited report exports (works in the CLI; browser and export are in M4)
 - [x] Seeded generator with `demo` and `benchmark` profiles, truth written outside the app's reach
 - **Exit check:** importing one fixture twice yields the same event IDs and one case
 
@@ -35,10 +37,10 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - **Exit check:** two people behind one IP stay separate; a later record cannot change an earlier feature row
 
 ### M3 Bounded investigation
-- [ ] Evidence contracts, five bundles, query log, read-only tool access
-- [ ] Deterministic mode
-- [ ] Local agent mode (Ollama, loopback only) with one budget across retries and fallback
-- [ ] Typed citation and claim validation, replay with one changed confirmation
+- [x] Evidence contracts, five bundles, query log, read-only tool access
+- [x] Deterministic mode
+- [x] Local agent mode (Ollama, loopback only) with one budget across fallback (tested with fakes only)
+- [x] Typed citation and claim validation, replay with one changed confirmation
 - **Exit check:** valid, contradictory and insufficient cases each give a reviewable output within budget
 
 ### M4 Analyst experience and evidence pack
@@ -49,7 +51,7 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 ### M5 Proof
 - [ ] 12+ hand-authored cases with matched pairs
 - [ ] Benchmark with 200 held-out cases, results committed
-- [ ] Failure and safety tests from the spec
+- [ ] Failure and safety tests from the spec (done for ingest, ranking and investigation; export and web remain)
 - [ ] README, data dictionary, limitations, failure analyses, Dockerfile, Compose
 - **Exit check:** clean clone runs setup, seed, train, demo, test, benchmark, export
 

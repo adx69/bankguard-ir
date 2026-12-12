@@ -1,5 +1,7 @@
 # Architecture
 
+> Built so far: everything except `playbooks`, `web` and `evaluation`, which are empty packages planned for M4 and M5.
+
 One Python application. The CLI and the web UI call the same services over one SQLite file.
 
 ```mermaid
@@ -60,5 +62,5 @@ Any agent failure moves to deterministic conclusion using the evidence already c
 
 - Log fields and complaint text are untrusted. They are escaped in the UI and never placed in a prompt.
 - Investigation tools use a read-only SQLite connection and fixed parameterised queries.
-- The web app accepts loopback hosts only, rejects cross-site form posts, and sends a `default-src 'self'` policy.
+- Planned for M4: the web app accepts loopback hosts only, rejects cross-site form posts, and sends a `default-src 'self'` policy.
 - There is no login. The app is for one analyst on one machine or a private network.

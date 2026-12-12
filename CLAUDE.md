@@ -7,12 +7,16 @@ The spec is [docs/spec/BankGuard-IR-Claude-Prompt.md](docs/spec/BankGuard-IR-Cla
 ## Commands
 
 ```bash
-uv sync                      # install pinned dependencies
-uv run bankguard demo        # seed, train, run the pipeline, serve on 127.0.0.1:8000
-uv run pytest -q             # tests
-uv run ruff check .          # lint
-uv run bankguard benchmark   # reproduce benchmarks/results/
+uv sync                                  # install pinned dependencies
+uv run pytest -q                         # tests, run in parallel
+uv run ruff check src tests              # lint
+uv run bankguard seed --reset            # demo data (deletes local var/ data)
+uv run bankguard train                   # fit the model and rescore
+uv run bankguard incidents --disputed    # ranked queue
+uv run bankguard investigate <id>        # add --replay-confirmation or --agent
 ```
+
+Not built yet: `demo` (web server), `benchmark`, `export`. New machine: see [docs/handoff.md](docs/handoff.md).
 
 ## Rules that must not be broken
 
@@ -30,7 +34,7 @@ uv run bankguard benchmark   # reproduce benchmarks/results/
 ## Working agreements
 
 - Commit at each tested point. **Do not add Claude as co-author or any attribution line.**
-- Do not create the remote or push; the owners do that.
+- The remote is the private repo `adx69/bankguard-ir`. Push only when an owner asks.
 - Tick a PLAN.md box only after running its exit check. Update the checkpoint before ending a session.
 - Docs live in `docs/`. Only README.md, CLAUDE.md and PLAN.md sit at the root. New decisions get an ADR.
 - Fake model adapters are for failure tests only and must be labelled as fake wherever their output is shown.
