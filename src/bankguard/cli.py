@@ -1,0 +1,126 @@
+"""Command line. Uses the same services as the web app."""
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from . import __version__, pipeline
+from .core import db, money, timeutil
+from .core.settings import Settings
+from .detect.rules import detect
+from .ingest.service import import_dir
+from .investigate.runs import start_run
+from .ml import model as ml
+from .simulation import generator
+
+
+def _model(settings: Settings) -> tuple[ml.AnomalyModel | None, str]:
+    try:
+        return ml.load(settings.model_dir), "available"
+    except ml.ModelUnavailable as exc:
+        return None, str(exc)
+
+
+def _rebuild(settings: Settings) -> dict[str, int]:
+    model, status = _model(settings)
+    with db.session(settings.db_path) as conn:
+        pipeline.rebuild(conn, model, status)
+        return pipeline.stage_counts(conn)
+
+
+def cmd_seed(args: argparse.Namespace, settings: Settings) -> None:
+    if settings.db_path.exists():
+        if not args.reset:
+            raise SystemExit(f"{settings.db_path} already exists. Add --reset to delete this local data and start again.")
+        for suffix in ("", "-wal", "-shm"):
+            Path(f"{settings.db_path}{suffix}").unlink(missing_ok=True)
+        shutil.rmtree(settings.model_dir, ignore_errors=True)
+    generator.write(generator.generate(args.profile, args.seed), settings.home)
+    with db.session(settings.db_path) as conn:
+        for r in import_dir(conn, settings.data_dir):
+            print(f"{r.source:8} {r.lines:6} lines  {r.accepted:6} accepted  {r.duplicates:4} duplicates  {r.quarantined:4} quarantined")
+    print(json.dumps(_rebuild(settings)))
+
+
+def cmd_train(args: argparse.Namespace, settings: Settings) -> None:
+    periods = json.loads((settings.data_dir / "periods.json").read_text(encoding="utf-8"))
+    with db.session(settings.db_path) as conn:
+        events = db.all_events(conn)
+    rows = list(detect(events).features.values())
+    model = ml.train(rows, periods, pipeline.excluded_payments(events), seed=args.seed)
+    model.save(settings.model_dir)
+    m = model.meta
+    print(f"Trained on {m['reference_rows']} reference payments; excluded {m['reference_rows_excluded']}")
+    print(f"Threshold {m['threshold']:.4f} from {m['validation_rows']} validation payments, no labels used")
+    print(json.dumps(_rebuild(settings)))
+
+
+def cmd_incidents(args: argparse.Namespace, settings: Settings) -> None:
+    where = "WHERE disputed=1" if args.disputed else ""
+    with db.session(settings.db_path) as conn:
+        rows = conn.execute(f"SELECT * FROM incidents {where} ORDER BY score DESC, incident_id LIMIT ?",  # noqa: S608
+                            (args.limit,)).fetchall()
+    for r in rows:
+        print(f"{r['score']:5.1f}  {r['incident_id']}  {money.show(r['amount_paise']):>14}  {timeutil.show(r['first_at'])}  {r['title']}")
+
+
+def cmd_investigate(args: argparse.Namespace, settings: Settings) -> None:
+    run = start_run(settings, args.incident, mode="local_agent" if args.agent else "deterministic",
+                    overlay=args.replay_confirmation)
+    if args.json:
+        print(run.model_dump_json(indent=2))
+        return
+    print(f"{run.run_id}  {run.headline}\nMode: {run.mode_actual}. {run.mode_reason}\n\nFindings")
+    for f in run.findings:
+        print(f"  [{f.finding_id}] {f.statement}\n      cites {', '.join(f.event_ids[:3])}"
+              + (f" and {len(f.event_ids) - 3} more" if len(f.event_ids) > 3 else ""))
+    print("\nExplanations")
+    for h in run.hypotheses:
+        print(f"  {h.title}: {h.status}")
+    for title, lines in (("Contradictions", [c.note for c in run.conflicts]),
+                         ("Unknowns", [f"{u.need}. {u.explanation}." for u in run.unknowns])):
+        if lines:
+            print(f"\n{title}\n  " + "\n  ".join(lines))
+    print("\nTrace")
+    for s in run.trace:
+        print(f"  {s.at_ms:7.1f} ms  {s.state:9} {s.summary}")
+    print(f"\n{json.dumps(run.counters)}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="bankguard", description="Local incident investigation on synthetic data")
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--home", type=Path, help="data folder (default: var, or BANKGUARD_HOME)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("seed", help="generate synthetic data and import it")
+    p.add_argument("--profile", choices=sorted(generator.PROFILES), default="demo")
+    p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--reset", action="store_true", help="delete existing local data first")
+    p.set_defaults(func=cmd_seed)
+    p = sub.add_parser("train", help="fit the anomaly model and rescore incidents")
+    p.add_argument("--seed", type=int, default=7)
+    p.set_defaults(func=cmd_train)
+    p = sub.add_parser("incidents", help="list incidents by priority")
+    p.add_argument("--limit", type=int, default=15)
+    p.add_argument("--disputed", action="store_true")
+    p.set_defaults(func=cmd_incidents)
+    p = sub.add_parser("investigate", help="run a bounded investigation on a disputed incident")
+    p.add_argument("incident")
+    p.add_argument("--agent", action="store_true", help="let a configured local model choose the checks")
+    p.add_argument("--replay-confirmation", choices=["approved", "denied", "removed"],
+                   help="replay with the customer confirmation changed for this run only")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_investigate)
+    args = parser.parse_args(argv)
+    settings = Settings(home=args.home) if args.home else Settings()
+    try:
+        args.func(args, settings)
+    except (LookupError, ValueError, ml.ModelUnavailable) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+
+
+if __name__ == "__main__":
+    main()

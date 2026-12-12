@@ -1,0 +1,73 @@
+# Evidence contracts. A hypothesis is supported only when every slot is filled by a cited finding
+# and no contradicting finding exists. A missing record fills nothing.
+version = "contracts-1.0.0"
+
+[hypotheses.unauthorized_use]
+title = "Possible unauthorized use"
+question = "Did someone other than the customer make this payment?"
+contradicting = ["customer_approved_payment", "enrolment_strong_in_session", "two_settlements_one_order"]
+[[hypotheses.unauthorized_use.slots]]
+id = "dispute"
+need = "The customer says they do not recognise the payment"
+any_of = ["dispute_not_recognised"]
+[[hypotheses.unauthorized_use.slots]]
+id = "takeover_sign"
+need = "A recorded sign that someone else had the session"
+any_of = ["login_on_unseen_device", "failed_logins_before_login", "session_address_changed", "enrolment_weak_in_session"]
+[[hypotheses.unauthorized_use.slots]]
+id = "independent_denial"
+need = "A second record, separate from the dispute, that points the same way"
+any_of = ["customer_denied_payment", "device_linked_to_other_disputes", "payee_linked_to_other_disputes"]
+
+[hypotheses.legitimate_device_change]
+title = "Legitimate device change"
+question = "Did the customer make this payment from a newly enrolled device?"
+contradicting = ["customer_denied_payment", "enrolment_weak_in_session", "device_known_before", "session_address_changed", "two_settlements_one_order"]
+[[hypotheses.legitimate_device_change.slots]]
+id = "enrolment"
+need = "A strongly verified enrolment tied to this customer, device and session"
+any_of = ["enrolment_strong_in_session"]
+[[hypotheses.legitimate_device_change.slots]]
+id = "approval"
+need = "The customer approved this exact payment"
+any_of = ["customer_approved_payment"]
+
+[hypotheses.processing_error]
+title = "Payment processing error"
+question = "Was one order settled more than once?"
+contradicting = ["single_settlement"]
+[[hypotheses.processing_error.slots]]
+id = "double_settlement"
+need = "Two distinct settled payments for one order"
+any_of = ["two_settlements_one_order"]
+
+# Pairs that disagree. They are always shown to the analyst, whatever the outcome.
+[[conflicts]]
+pair = ["dispute_not_recognised", "customer_approved_payment"]
+note = "The customer approved this payment and later said they do not recognise it."
+[[conflicts]]
+pair = ["customer_denied_payment", "customer_approved_payment"]
+note = "There are both an approval and a denial for this payment."
+[[conflicts]]
+pair = ["customer_denied_payment", "enrolment_strong_in_session"]
+note = "The customer denied the payment, yet the device was enrolled with strong verification."
+
+# Intake cues only change the order of checks. They are never evidence.
+[cues]
+processing_error = ["reason:duplicate_charge", "alert:payment.duplicate_settlement"]
+unauthorized_use = ["alert:auth.new_device_login", "alert:auth.failed_burst"]
+legitimate_device_change = ["alert:auth.new_device_login", "alert:device.enrolled_before_payment"]
+
+# Used only to break ties, in this order.
+[bundles]
+order = ["customer_confirmation", "session_history", "device_enrollment", "payment_lifecycle", "related_scope"]
+
+[limits]
+model_calls = 3
+bundles = 2
+tool_calls = 10
+deadline_seconds = 30.0
+fallback_reserve_seconds = 5.0
+model_call_timeout_seconds = 8.0
+row_limit = 200
+history_days = 30

@@ -45,3 +45,29 @@ def takeover(user: str = "U1", at: float = 0, session: str = "S-new", device: st
         ev("payment_settled", at + 4, user, session_id=session, device_id=device, ip=ip, payment_id=payment,
            order_id=f"O-{payment}", payee_id="PY-new", amount_paise=4_999_900),
     ]
+
+
+def dispute(reason: str = "not_recognised", payment: str = "P-bad", statement: str = "", minute: float = 2000) -> Event:
+    return ev("dispute_opened", minute, payment_id=payment, attrs={"reason": reason, "statement": statement})
+
+
+def confirmation(response: str, payment: str = "P-bad", user: str = "U1") -> Event:
+    return ev("customer_confirmation", 60, user, payment_id=payment, amount_paise=4_999_900,
+              attrs={"response": response, "channel": "callback"})
+
+
+def enrolment(how: str, session: str | None = "S-new", user: str = "U1", device: str = "D-new") -> Event:
+    return ev("device_enrolled", 1, user, session_id=session, device_id=device, attrs={"verification": how})
+
+
+def make_case(home, *events: Event):
+    """Store events, run the pipeline, and return settings with the disputed incident's ID."""
+    from bankguard import pipeline
+    from bankguard.core import db
+    from bankguard.core.settings import Settings
+
+    settings = Settings(home=home, ollama_model=None)
+    with db.session(settings.db_path) as conn:
+        db.insert_events(conn, events)
+        result = pipeline.rebuild(conn, None)
+    return settings, next(i.incident_id for i in result.incidents if i.disputed_payments)
