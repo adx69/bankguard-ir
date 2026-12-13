@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>No data yet</h1>
+<p class="state">There is no database in <code>{{ home }}</code>. Create the synthetic demo data from a terminal, then reload this page:</p>
+<pre class="cmd">uv run bankguard seed
+uv run bankguard train</pre>
+{% endblock %}

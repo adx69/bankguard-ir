@@ -1,0 +1,91 @@
+# Response policy for a fictional bank. Not real guidance and not legal or regulatory advice.
+# A section is retrieved when the run's outcome is listed in `outcomes` and at least one predicate in
+# `requires_any` has a finding (an empty list means the outcome alone is enough).
+# Every step names the predicates whose findings justify it. A step without such a finding is not suggested.
+# Bump `version` whenever any text or rule changes.
+version = "policy-1.0.0"
+bank = "Example Cooperative Bank (fictional)"
+title = "Disputed digital payments: analyst response policy"
+
+[[sections]]
+id = "DP-1"
+title = "Every disputed payment"
+outcomes = ["unauthorized_use", "legitimate_device_change", "processing_error", "inconclusive"]
+requires_any = ["dispute_not_recognised", "dispute_duplicate_charge"]
+text = "Acknowledge the dispute to the customer within one working day. Do not tell the customer an outcome until a person has approved it."
+[[sections.steps]]
+id = "acknowledge"
+text = "Acknowledge the dispute and record the customer's own words without editing them."
+because = ["dispute_not_recognised", "dispute_duplicate_charge"]
+
+[[sections]]
+id = "DP-2"
+title = "Possible unauthorized use"
+outcomes = ["unauthorized_use"]
+requires_any = ["customer_denied_payment", "device_linked_to_other_disputes", "payee_linked_to_other_disputes"]
+text = "When records point to someone other than the customer, a fraud analyst reviews the case the same day. The tool may recommend; only a person may decide on reimbursement."
+[[sections.steps]]
+id = "review_same_day"
+text = "Send the case to a fraud analyst for same-day review, with the takeover signs and the independent denial attached."
+because = ["login_on_unseen_device", "failed_logins_before_login", "session_address_changed", "enrolment_weak_in_session"]
+[[sections.steps]]
+id = "confirm_denial"
+text = "Check that the recorded denial came through a channel the bank initiated, and attach it."
+because = ["customer_denied_payment"]
+[[sections.steps]]
+id = "review_device"
+text = "Ask the device team whether the enrolled device should be reviewed. Do not remove it from this tool; it cannot make account changes."
+because = ["enrolment_weak_in_session", "login_on_unseen_device", "device_linked_to_other_disputes"]
+[[sections.steps]]
+id = "review_payee"
+text = "Refer the payee to the mule-account review queue with the other customers' disputes listed."
+because = ["payee_linked_to_other_disputes"]
+
+[[sections]]
+id = "DP-3"
+title = "Legitimate device change"
+outcomes = ["legitimate_device_change"]
+requires_any = ["enrolment_strong_in_session"]
+text = "When a strongly verified enrolment and an approval of this exact payment exist, explain the records to the customer and invite them to add anything the bank has not seen."
+[[sections.steps]]
+id = "explain_enrolment"
+text = "Explain to the customer when and how the new device was enrolled."
+because = ["enrolment_strong_in_session"]
+[[sections.steps]]
+id = "explain_approval"
+text = "Share the time and channel of the approval for this payment, and ask whether anyone else could have approved it."
+because = ["customer_approved_payment"]
+
+[[sections]]
+id = "DP-4"
+title = "Payment processing error"
+outcomes = ["processing_error"]
+requires_any = ["two_settlements_one_order"]
+text = "Two distinct settlements for one order go to payment operations for reconciliation. Duplicate log lines alone are not a double charge."
+[[sections.steps]]
+id = "reconcile"
+text = "Send both settlement records and their processor references to payment operations for reconciliation."
+because = ["two_settlements_one_order"]
+
+[[sections]]
+id = "DP-5"
+title = "Contradictory records"
+outcomes = ["unauthorized_use", "legitimate_device_change", "processing_error", "inconclusive"]
+requires_any = []
+conflicts = true
+text = "When records contradict each other, neither side is assumed. A senior analyst reviews both records before any customer contact about the outcome."
+[[sections.steps]]
+id = "senior_review"
+text = "Escalate to a senior analyst with both contradicting records side by side."
+kind = "conflict"
+
+[[sections]]
+id = "DP-6"
+title = "Missing evidence"
+outcomes = ["inconclusive"]
+requires_any = []
+text = "A missing record is an unknown, never evidence of fraud. Name what was checked, what was missing, and request it from the owning team."
+[[sections.steps]]
+id = "request_records"
+text = "Request the missing records from the owning team."
+kind = "unknown"

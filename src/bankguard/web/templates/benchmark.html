@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Benchmark</h1>
+{% if problem %}
+<p class="state"><span class="label label-warn">? Unavailable</span> {{ problem }}</p>
+<p class="muted">Results are read from <code>{{ results_dir }}</code>. Nothing on this page is computed or filled in by the web app.</p>
+{% else %}
+<p class="muted">Read from <code>{{ results_dir }}/benchmark.json</code>, generated {{ when(results.generated_at) }}. Profile <code>{{ results.profile }}</code>, seed {{ results.seed }}. {{ results.caveat }}</p>
+{% if results.machine %}<p class="small">Machine: {% for k, v in results.machine.items() %}{{ k }} {{ v }}{{ "; " if not loop.last }}{% endfor %}.</p>{% endif %}
+{% for sec in results.sections %}
+<section aria-labelledby="b-{{ loop.index }}">
+  <h2 id="b-{{ loop.index }}">{{ sec.title }}</h2>
+  {% if sec.note %}<p class="muted">{{ sec.note }}</p>{% endif %}
+  <table class="grid">
+    <thead><tr><th scope="col">Measure</th>{% for c in sec.columns %}<th scope="col" class="num">{{ c }}</th>{% endfor %}<th scope="col">Denominator / note</th></tr></thead>
+    <tbody>{% for r in sec.rows %}<tr><th scope="row">{{ r.metric }}</th>
+      {% for v in r["values"] %}<td class="num">{% if v is none %}<span class="label label-warn">Unavailable</span>{% elif v is number and v is not integer %}{{ "%.3f"|format(v) }}{% else %}{{ v }}{% endif %}</td>{% endfor %}
+      <td class="small">{{ r.note or "" }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

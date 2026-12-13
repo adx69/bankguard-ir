@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Incident queue</h1>
+<p class="muted">Data cut-off {{ when(as_of) }}. Anomaly model: {{ model_status or "not recorded" }}.</p>
+
+<section aria-labelledby="stages">
+  <h2 id="stages">Pipeline stages</h2>
+  <ol class="stages">
+    <li><span class="n">{{ counts.lines }}</span> source lines</li>
+    <li><span class="n">{{ counts.duplicates }}</span> exact re-deliveries skipped</li>
+    <li><span class="n">{{ counts.quarantined }}</span> quarantined</li>
+    <li><span class="n">{{ counts.events }}</span> events stored</li>
+    <li><span class="n">{{ counts.alerts }}</span> alerts</li>
+    <li><span class="n">{{ counts.unique_alerts }}</span> unique after repeats collapse</li>
+    <li><span class="n">{{ counts.incidents }}</span> incidents</li>
+    <li><span class="n">{{ counts.disputed }}</span> with a disputed payment</li>
+  </ol>
+</section>
+
+<form class="filters" method="get" action="/" aria-label="Filter incidents">
+  <label><input type="checkbox" name="disputed" value="1" {% if filter.disputed %}checked{% endif %}> Disputed only</label>
+  <label>Rule
+    <select name="rule">
+      <option value="">Any rule</option>
+      {% for r in rule_choices %}<option value="{{ r }}" {% if filter.rule == r %}selected{% endif %}>{{ rules[r].title if r in rules else r }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Minimum score <input type="number" name="min_score" min="0" max="100" step="1" value="{{ filter.min_score|int }}"></label>
+  <input type="hidden" name="sort" value="{{ filter.sort }}">
+  <button type="submit">Apply filters</button>
+  <a href="/">Clear</a>
+</form>
+
+<p class="muted" id="sort-note">Sorted by {{ {"score": "priority score", "time": "most recent first", "amount": "amount"}[filter.sort] }}.
+  Sort by: {% for k, label in [("score", "score"), ("time", "time"), ("amount", "amount")] %}<a href="{{ sort_links[k] }}" {% if filter.sort == k %}aria-current="true"{% endif %}>{{ label }}</a>{{ " · " if not loop.last }}{% endfor %}</p>
+
+{% if rows %}
+<table class="grid">
+  <caption>{{ rows|length }} incident{{ "s" if rows|length != 1 }} shown. The score is priority points out of 100, not a probability.</caption>
+  <thead><tr><th scope="col">Score</th><th scope="col">Incident</th><th scope="col">Status</th><th scope="col">Amount</th><th scope="col">First record</th><th scope="col">Alerts</th><th scope="col">Runs</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="num"><strong>{{ "%.1f"|format(r.score) }}</strong></td>
+      <td><a href="/incidents/{{ r.incident_id }}">{{ r.title }}</a><br><code class="small">{{ r.incident_id }}</code></td>
+      <td>{% if r.disputed %}<span class="label label-warn">Disputed</span>{% else %}<span class="label">Alert only</span>{% endif %}</td>
+      <td class="num">{{ money(r.amount_paise) }}</td>
+      <td>{{ when(r.first_at) }}</td>
+      <td class="num">{{ r.alert_count }}</td>
+      <td class="num">{{ runs.get(r.incident_id, 0) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="state">No incidents match these filters. <a href="/">Clear the filters</a> to see the whole queue.</p>
+{% endif %}
+{% endblock %}

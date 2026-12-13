@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Record a dispute</h1>
+<p class="muted">Stores a dispute record through the same validated adapter as the dispute feed, keeps the raw record, and rebuilds the queue. It does not contact the customer or change the account.</p>
+{% if error %}<p class="state state-bad" role="alert" id="form-error"><span class="label label-bad">Not saved</span> {{ error }}</p>{% endif %}
+<form method="post" action="/disputes" class="stack" {% if error %}aria-describedby="form-error"{% endif %}>
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Customer ID <input name="customer" required maxlength="64" pattern="[A-Za-z0-9_.:\-]{1,64}" value="{{ values.customer or '' }}"></label>
+  <label>Payment reference <input name="payment_ref" required maxlength="64" pattern="[A-Za-z0-9_.:\-]{1,64}" value="{{ values.payment_ref or '' }}"></label>
+  <label>Reason
+    <select name="reason" required>{% for k, label in reasons.items() %}<option value="{{ k }}" {% if values.reason == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Customer's statement, as given (optional) <textarea name="statement" rows="4" maxlength="2000">{{ values.statement or '' }}</textarea></label>
+  <label>Filed at (India time) <input type="datetime-local" name="filed_at" required value="{{ default_at }}"></label>
+  <button type="submit">Save dispute</button>
+</form>
+{% endblock %}

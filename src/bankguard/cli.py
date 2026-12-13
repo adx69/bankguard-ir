@@ -89,6 +89,45 @@ def cmd_investigate(args: argparse.Namespace, settings: Settings) -> None:
     print(f"\n{json.dumps(run.counters)}")
 
 
+def cmd_demo(args: argparse.Namespace, settings: Settings) -> None:
+    import ipaddress
+
+    import uvicorn
+
+    from .web.app import create_app
+
+    if args.seed_if_empty and not settings.db_path.exists():
+        cmd_seed(argparse.Namespace(profile="demo", seed=7, reset=False), settings)
+        cmd_train(argparse.Namespace(seed=7), settings)
+    host = args.host or settings.host
+    loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
+    if not loopback:
+        print(f"Warning: listening on {host}, not loopback. Keep it on a private network; there is no login.",
+              file=sys.stderr)
+    print(f"BankGuard-IR on http://{'127.0.0.1' if loopback else host}:{args.port or settings.port}/")
+    uvicorn.run(create_app(settings), host=host, port=args.port or settings.port, log_level="warning",
+                server_header=False, proxy_headers=False)
+
+
+def cmd_export(args: argparse.Namespace, settings: Settings) -> None:
+    from .investigate.runs import list_runs
+    from .playbooks import pack
+
+    with db.session(settings.db_path) as conn:
+        run_id = args.run
+        if run_id.startswith("inc_"):
+            runs = list_runs(conn, run_id)
+            if not runs:
+                raise LookupError(f"Incident {run_id} has no runs yet. Run `bankguard investigate {run_id}` first.")
+            run_id = runs[-1].run_id
+        try:
+            folder = pack.export(conn, settings, run_id)
+        except pack.ExportBlocked as exc:
+            raise ValueError("\n  ".join(["Export refused because links do not resolve:", *exc.problems])) from exc
+    problems = pack.verify(folder)
+    print(f"{folder}\n{folder.with_suffix('.zip')}\nChecksums: {'match' if not problems else '; '.join(problems)}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bankguard", description="Local incident investigation on synthetic data")
     parser.add_argument("--version", action="version", version=__version__)
@@ -113,6 +152,14 @@ def main(argv: list[str] | None = None) -> None:
                    help="replay with the customer confirmation changed for this run only")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_investigate)
+    p = sub.add_parser("demo", help="serve the web interface on loopback")
+    p.add_argument("--host", help="default 127.0.0.1, or BANKGUARD_HOST")
+    p.add_argument("--port", type=int, help="default 8000, or BANKGUARD_PORT")
+    p.add_argument("--seed-if-empty", action="store_true", help="create demo data and train first if none exists")
+    p.set_defaults(func=cmd_demo)
+    p = sub.add_parser("export", help="write an evidence pack for a run (or an incident's latest run)")
+    p.add_argument("run", help="run_… or inc_…")
+    p.set_defaults(func=cmd_export)
     args = parser.parse_args(argv)
     settings = Settings(home=args.home) if args.home else Settings()
     try:

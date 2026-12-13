@@ -8,12 +8,12 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-12):** M0, M2 and M3 done. M1 done except its browser view, which moves into M4. Work continues on the server; see [docs/handoff.md](docs/handoff.md).
-- **Verified:** 71 tests pass. `seed`, `train`, `incidents` and `investigate` run from a clean clone.
-- **Not verified:** any real local model, Docker, anything in a browser.
-- **Next step:** M4. Start with `web/app.py`: queue page with real stage counts, then the workspace.
-- **Next failing test:** `tests/test_web.py::test_queue_shows_actual_stage_counts` (not written yet).
-- **Recovery command:** `uv sync && uv run pytest -q`
+- **State (2026-12-13, server):** M4 mostly built on branch `worktree-m4-m5`, not ticked yet. Built: `cases.py` (shared read models and analyst decisions), `playbooks/` (versioned policy `policy-1.0.0`, approved Markdown template, link checks, evidence pack with manifest and checksums), `web/` (queue, workspace, compare, dispute form, benchmark view, policy page, record page, CSP, host check, cross-site and token guards), CLI `demo` and `export`, `scripts/browser_check.py`.
+- **Verified:** 89 tests pass, ruff clean. Real Chromium (Playwright Docker image, `--network host`), keyboard only: skip link, queue → hero incident, deterministic run, replay with approved confirmation, comparison.
+- **Not verified:** keyboard steps for decision and export in the browser; any real local model (Ollama is not installed on the server); Docker build (Docker 29.10 **is** installed on the server).
+- **Next step:** fix `scripts/browser_check.py`. In a radio group Tab reaches only the first radio, so tab to `name=action` and press ArrowDown/ArrowRight to pick `request_more_evidence`. Rerun the check, confirm there are no requests outside the origin, then tick M4 and push. After that, M5: hand-authored cases, `bankguard benchmark` writing `benchmarks/results/benchmark.json` in the `sections` format the benchmark view reads, Dockerfile, Compose, docs.
+- **Next failing check:** `scripts/browser_check.py` at the decision step.
+- **Recovery command:** `uv sync && uv run pytest -q`. Browser check: seed a temp home, `BANKGUARD_PORT=8765 uv run bankguard --home <tmp> demo`, then `docker run --rm --network host -v $PWD/scripts:/s:ro -v <out>:/out --user $(id -u):$(id -g) -e HOME=/tmp mcr.microsoft.com/playwright/python:v1.66.1-noble sh -c "pip install -q --user playwright==1.66.1; python /s/browser_check.py http://127.0.0.1:8765 /out"`
 
 ## Milestones
 
@@ -60,8 +60,9 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 | Item | State | Effect |
 |---|---|---|
 | Python 3.13.18, uv 0.13.1 | present | used for development |
-| Docker | **not installed** | Dockerfile/Compose can be written, not built or run here |
-| Ollama | **not installed** | agent mode is tested with labelled fakes only; no real-model results |
+| Docker | laptop: not installed; **server: 29.10.1, daemon reachable** | build and run Compose on the server |
+| Ollama | **not installed** on laptop or server | agent mode is tested with labelled fakes only; no real-model results |
+| Browser | no system browser, no sudo on the server | use the Playwright Docker image (see checkpoint) |
 
 ## Contributors
 

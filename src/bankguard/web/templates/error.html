@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ title }}</h1>
+<p class="state" role="alert"><span class="label label-bad">Error {{ status }}</span> {{ message }}</p>
+<p><a href="/">Back to the queue</a></p>
+{% endblock %}

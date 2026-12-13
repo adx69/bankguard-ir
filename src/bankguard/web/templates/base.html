@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · BankGuard-IR</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand"><a href="/">BankGuard-IR</a> <span class="tag">Synthetic data · fictional bank</span></div>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Queue</a></li>
+      <li><a href="/disputes/new" {% if request.url.path.startswith("/disputes") %}aria-current="page"{% endif %}>Record a dispute</a></li>
+      <li><a href="/benchmark" {% if request.url.path == "/benchmark" %}aria-current="page"{% endif %}>Benchmark</a></li>
+      <li><a href="/policies" {% if request.url.path == "/policies" %}aria-current="page"{% endif %}>Policy</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  BankGuard-IR {{ version }}. Decision support only: it makes no account changes and moves no money.
+</footer>
+</body>
+</html>

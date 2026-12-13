@@ -27,6 +27,10 @@ class Settings:
     )
     ollama_model: str | None = field(default_factory=lambda: os.environ.get("BANKGUARD_OLLAMA_MODEL") or None)
 
+    results_dir: Path = field(
+        default_factory=lambda: Path(os.environ.get("BANKGUARD_RESULTS", "benchmarks/results"))
+    )
+
     @property
     def db_path(self) -> Path:
         return self.home / "bankguard.db"

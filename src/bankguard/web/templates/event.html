@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}
+<p class="crumbs"><a href="/">Queue</a> › Record</p>
+<h1>Record <code>{{ e.event_id }}</code></h1>
+<dl class="kv">
+  <dt>Type</dt><dd>{{ e.type.value|replace("_", " ") }}</dd><dt>Source</dt><dd>{{ e.source.value }}</dd>
+  <dt>Occurred</dt><dd>{{ when(e.occurred_at, e.source_tz) }}</dd><dt>Received</dt><dd>{{ when(e.ingested_at) }}</dd>
+  <dt>Customer</dt><dd>{{ e.user_id }}</dd>
+  {% for label, v in [("Session", e.session_id), ("Device", e.device_id), ("Address", e.ip), ("Payment", e.payment_id), ("Order", e.order_id), ("Payee", e.payee_id)] if v %}<dt>{{ label }}</dt><dd>{{ v }}</dd>{% endfor %}
+  {% if e.amount_paise %}<dt>Amount</dt><dd>{{ money(e.amount_paise) }}</dd>{% endif %}
+</dl>
+{% if raw %}<h2>As received</h2><p class="small">{{ raw.label }}, line {{ raw.line_no }}, sha256 <code>{{ raw.sha256 }}</code></p><pre class="raw">{{ raw.content|pretty }}</pre>
+{% else %}<p class="state">No raw record is stored for this event.</p>{% endif %}
+{% endblock %}

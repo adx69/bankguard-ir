@@ -1,0 +1,47 @@
+# Response playbook: {{ p.incident_id }}
+
+> Draft for human review. Synthetic data from a fictional bank. This document does not decide the case and does not move money.
+
+| | |
+|---|---|
+| Run | `{{ p.run_id }}` ({{ p.mode_actual }}{% if p.overlay %}, replay with confirmation {{ p.overlay }}{% endif %}) |
+| Payment | `{{ p.payment_id }}` |
+| Outcome from evidence contracts | {{ p.outcome_title }} |
+| Needs review | {{ "yes" if p.needs_review else "no" }} |
+| Policy | {{ p.policy.title }}, {{ p.policy.version }} |
+
+**{{ p.headline }}**
+
+## Suggested steps
+
+{% for s in p.steps -%}
+{{ loop.index }}. {{ s.text | md }}
+   - Policy: {{ s.section_id }} {{ s.section_title | md }}
+{%- if s.finding_ids %}
+   - Findings: {% for f in s.finding_ids %}`{{ f }}`{{ ", " if not loop.last }}{% endfor %}
+{%- endif %}
+{%- for u in s.unknowns %}
+   - Unknown: {{ u.need | md }}. {{ u.explanation | md }}. Checked: {{ u.checked_queries | join(", ") or "nothing within this run's limits" }} ({{ u.records_checked }} records)
+{%- endfor %}
+{% else -%}
+No policy section applies to this run.
+{% endfor %}
+## Findings
+
+{% for f in p.findings -%}
+- `{{ f.finding_id }}` {{ f.statement | md }} Records: {% for e in f.event_ids %}`{{ e }}`{{ ", " if not loop.last }}{% endfor %}
+{% else -%}
+- No findings.
+{% endfor %}
+{%- if p.conflicts %}
+## Contradictions
+
+{% for c in p.conflicts -%}
+- {{ c.note | md }} ({% for f in c.finding_ids %}`{{ f }}`{{ ", " if not loop.last }}{% endfor %})
+{% endfor %}
+{%- endif %}
+## Policy sections used
+
+{% for s in p.sections -%}
+- **{{ s.id }} {{ s.title | md }}.** {{ s.text | md }}
+{% endfor %}

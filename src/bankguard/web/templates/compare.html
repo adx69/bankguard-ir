@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block main %}
+<p class="crumbs"><a href="/">Queue</a> › <a href="/incidents/{{ i.incident_id }}">{{ i.incident_id }}</a> › Compare</p>
+<h1>Compare two runs</h1>
+<form method="get" class="filters" aria-label="Choose runs">
+  {% for name, cur in [("a", a), ("b", b)] %}
+  <label>Run {{ name|upper }}
+    <select name="{{ name }}">{% for r in runs %}<option value="{{ r.run_id }}" {% if cur and cur.run_id == r.run_id %}selected{% endif %}>Run {{ r.ordinal }}{% if r.overlay %} (replay: {{ r.overlay }}){% endif %}</option>{% endfor %}</select>
+  </label>
+  {% endfor %}
+  <button type="submit">Compare</button>
+</form>
+{% if not (a and b) %}
+<p class="state">Comparison needs two runs: the original and a replay. Go back to the <a href="/incidents/{{ i.incident_id }}#investigation">investigation</a> and start a replay that changes the customer confirmation.</p>
+{% else %}
+<p class="muted">Both runs are stored and unchanged. Only the customer confirmation differs between an original and its replay.</p>
+<table class="grid">
+  <thead><tr><th scope="col"></th><th scope="col">Run A: {{ a.ordinal }}{% if a.overlay %}, replay {{ a.overlay }}{% else %}, as stored{% endif %}</th><th scope="col">Run B: {{ b.ordinal }}{% if b.overlay %}, replay {{ b.overlay }}{% else %}, as stored{% endif %}</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Outcome</th><td>{{ outcome_title(a.outcome) }}</td><td>{{ outcome_title(b.outcome) }}{% if a.outcome != b.outcome %} <span class="label label-warn">Changed</span>{% endif %}</td></tr>
+    <tr><th scope="row">Headline</th><td>{{ a.headline }}</td><td>{{ b.headline }}</td></tr>
+    <tr><th scope="row">Mode</th><td>{{ a.mode_actual }}</td><td>{{ b.mode_actual }}</td></tr>
+    {% for ha in a.hypotheses %}{% set hb = b.hypotheses|selectattr("id", "equalto", ha.id)|first %}
+    <tr><th scope="row">{{ ha.title }}</th><td>{{ ha.status }}</td><td>{{ hb.status }}{% if ha.status != hb.status %} <span class="label label-warn">Changed</span>{% endif %}</td></tr>{% endfor %}
+    <tr><th scope="row">Contradictions</th><td>{% for c in a.conflicts %}{{ c.note }} {% else %}None{% endfor %}</td><td>{% for c in b.conflicts %}{{ c.note }} {% else %}None{% endfor %}</td></tr>
+    <tr><th scope="row">Unknowns</th><td>{{ a.unknowns|length }}</td><td>{{ b.unknowns|length }}</td></tr>
+    <tr><th scope="row">Queries / bundles</th><td>{{ a.counters.tool_calls }} / {{ a.counters.bundles }}</td><td>{{ b.counters.tool_calls }} / {{ b.counters.bundles }}</td></tr>
+  </tbody>
+</table>
+<h2>Claims found</h2>
+<table class="grid">
+  <thead><tr><th scope="col">Claim type</th><th scope="col">Run A</th><th scope="col">Run B</th><th scope="col">Change</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><th scope="row"><code>{{ r.predicate }}</code></th>
+    <td>{{ r.a.statement if r.a else "Not found" }}</td><td>{{ r.b.statement if r.b else "Not found" }}</td><td>{{ r.change }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

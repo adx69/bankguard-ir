@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ policy.title }}</h1>
+<p class="muted">{{ policy.bank }}. Version <code>{{ policy.version }}</code>. Fictional policy for a simulation; not legal or regulatory guidance.</p>
+{% for s in policy.sections %}
+<section id="{{ s.id }}" aria-labelledby="h-{{ s.id }}">
+  <h2 id="h-{{ s.id }}">{{ s.id }} {{ s.title }}</h2>
+  <p>{{ s.text }}</p>
+  <p class="small">Applies when the outcome is {{ s.outcomes|map("replace", "_", " ")|join(", ") }}{% if s.requires_any %} and a finding of type {{ s.requires_any|join(" or ") }} exists{% endif %}{% if s.conflicts %} and records contradict each other{% endif %}.</p>
+  <ol>{% for st in s.steps %}<li>{{ st.text }} <span class="small">{% if st.because %}Needs a finding of type {{ st.because|join(", ") }}.{% elif st.kind == "unknown" %}One per missing record, listing what was checked.{% elif st.kind == "conflict" %}One per contradiction.{% endif %}</span></li>{% endfor %}</ol>
+</section>
+{% endfor %}
+{% endblock %}
