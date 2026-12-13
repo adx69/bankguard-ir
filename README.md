@@ -8,7 +8,7 @@ All data is synthetic. There are no bank integrations, account changes or automa
 
 ## Quick start
 
-Needs [uv](https://docs.astral.sh/uv/) and about 600 MB of disk for dependencies. uv fetches Python 3.13 if it is missing. No GPU.
+Needs [uv](https://docs.astral.sh/uv/) and about 250 MB of disk for dependencies. uv fetches Python 3.13 if it is missing. No GPU.
 
 ```bash
 uv sync
