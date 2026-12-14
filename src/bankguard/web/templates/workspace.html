@@ -85,7 +85,7 @@
       <tr><th scope="row">{{ h.title }}<br><span class="muted small">{{ h.question }}</span></th>
         <td>{{ status_label(h.status) }}{% if h.contradicted_by %}<br><span class="small">by {% for f in h.contradicted_by %}<a href="#{{ f }}"><code>{{ f }}</code></a> {% endfor %}</span>{% endif %}</td>
         <td>{% for slot, fids in h.filled.items() %}{% for f in fids %}<a href="#{{ f }}"><code>{{ f }}</code></a> {% endfor %}{% else %}None{% endfor %}</td>
-        <td>{{ h.open_slots|join(", ") or "Nothing" }}</td></tr>
+        <td>{% for slot in h.open_slots %}{{ slot_need[(h.id, slot)] }}{{ "; " if not loop.last }}{% else %}Nothing{% endfor %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

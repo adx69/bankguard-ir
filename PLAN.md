@@ -8,12 +8,12 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-13, server):** M4 mostly built on branch `worktree-m4-m5`, not ticked yet. Built: `cases.py` (shared read models and analyst decisions), `playbooks/` (versioned policy `policy-1.0.0`, approved Markdown template, link checks, evidence pack with manifest and checksums), `web/` (queue, workspace, compare, dispute form, benchmark view, policy page, record page, CSP, host check, cross-site and token guards), CLI `demo` and `export`, `scripts/browser_check.py`.
-- **Verified:** 89 tests pass, ruff clean. Real Chromium (Playwright Docker image, `--network host`), keyboard only: skip link, queue → hero incident, deterministic run, replay with approved confirmation, comparison.
-- **Not verified:** keyboard steps for decision and export in the browser; any real local model (Ollama is not installed on the server); Docker build (Docker 29.10 **is** installed on the server).
-- **Next step:** fix `scripts/browser_check.py`. In a radio group Tab reaches only the first radio, so tab to `name=action` and press ArrowDown/ArrowRight to pick `request_more_evidence`. Rerun the check, confirm there are no requests outside the origin, then tick M4 and push. After that, M5: hand-authored cases, `bankguard benchmark` writing `benchmarks/results/benchmark.json` in the `sections` format the benchmark view reads, Dockerfile, Compose, docs.
-- **Next failing check:** `scripts/browser_check.py` at the decision step.
-- **Recovery command:** `uv sync && uv run pytest -q`. Browser check: seed a temp home, `BANKGUARD_PORT=8765 uv run bankguard --home <tmp> demo`, then `docker run --rm --network host -v $PWD/scripts:/s:ro -v <out>:/out --user $(id -u):$(id -g) -e HOME=/tmp mcr.microsoft.com/playwright/python:v1.66.1-noble sh -c "pip install -q --user playwright==1.66.1; python /s/browser_check.py http://127.0.0.1:8765 /out"`
+- **State (2026-12-14, server):** M0 to M4 done, on branch `worktree-m4-m5`. M5 next.
+- **Verified:** 89 tests pass, ruff clean. Real Chromium (Playwright Docker image), keyboard only, through `scripts/browser_check.py`: skip link, queue, hero incident, deterministic run, replay with approved confirmation, comparison, analyst decision, evidence pack download, benchmark view. 28 requests, none outside the app's origin, no console errors.
+- **Not verified:** any real local model (Ollama is not installed on the server). Docker build is not done yet; Docker 29.10 is installed on the server.
+- **Next step:** M5. Hand-authored cases in `bankguard.evaluation`, then `bankguard benchmark` writing `benchmarks/results/benchmark.json` in the `sections` format the benchmark view reads.
+- **Next failing test:** `tests/test_evaluation.py::test_hand_authored_cases_have_matched_pairs` (not written yet).
+- **Recovery command:** `uv sync && uv run pytest -q`. Browser check: see [docs/handoff.md](docs/handoff.md).
 
 ## Milestones
 
@@ -25,7 +25,7 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 ### M1 A working case, then data
 - [x] Typed NDJSON adapters (auth, device, payment) and dispute record
 - [x] Quarantine with reasons, raw record preservation, idempotent re-import
-- [ ] Minimal slice: hero case opens in browser, one check runs, cited report exports (works in the CLI; browser and export are in M4)
+- [x] Minimal slice: hero case opens in browser, one check runs, cited report exports (verified in M4's browser check)
 - [x] Seeded generator with `demo` and `benchmark` profiles, truth written outside the app's reach
 - **Exit check:** importing one fixture twice yields the same event IDs and one case
 
@@ -44,14 +44,14 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - **Exit check:** valid, contradictory and insufficient cases each give a reviewable output within budget
 
 ### M4 Analyst experience and evidence pack
-- [ ] Queue, workspace, comparison, benchmark view, dispute form
-- [ ] Policies, templates, export pack with manifest, analyst decisions
+- [x] Queue, workspace, comparison, benchmark view, dispute form
+- [x] Policies, templates, export pack with manifest, analyst decisions
 - **Exit check:** full flow verified in a real browser, keyboard only, no external requests
 
 ### M5 Proof
 - [ ] 12+ hand-authored cases with matched pairs
 - [ ] Benchmark with 200 held-out cases, results committed
-- [ ] Failure and safety tests from the spec (done for ingest, ranking and investigation; export and web remain)
+- [ ] Failure and safety tests from the spec (done for ingest, ranking, investigation, export and web; offline-with-network-blocked remains)
 - [ ] README, data dictionary, limitations, failure analyses, Dockerfile, Compose
 - **Exit check:** clean clone runs setup, seed, train, demo, test, benchmark, export
 

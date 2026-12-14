@@ -109,6 +109,7 @@ def test_run_replay_compare_decide_and_export(client, settings, hero):
     run2 = second.headers["location"].split("run=")[1]
     html = client.get(second.headers["location"]).text
     assert "Hypothetical replay record" in html and "✗ Conflict" in html
+    assert "independent_denial" not in html and "A second record, separate from the dispute" in html
 
     compare = client.get(f"/incidents/{hero}/compare?a={run1}&b={run2}").text
     assert "Changed" in compare and "Possible unauthorized use" in compare and "Inconclusive" in compare

@@ -1,6 +1,6 @@
 # Architecture
 
-> Built so far: everything except `playbooks`, `web` and `evaluation`, which are empty packages planned for M4 and M5.
+> Built so far: everything except `evaluation`, planned for M5.
 
 One Python application. The CLI and the web UI call the same services over one SQLite file.
 
@@ -39,6 +39,7 @@ flowchart LR
 | `bankguard.ml` | Feature table, Isolation Forest, model metadata |
 | `bankguard.ranking` | Versioned 0–100 score |
 | `bankguard.investigate` | Contracts, bundles, budget, state machine, agent, validator, replay |
+| `bankguard.cases` | Read models (queue, incident, timeline, links) and analyst decisions, shared by CLI, web and pack |
 | `bankguard.playbooks` | Policies, templates, evidence pack |
 | `bankguard.web` | FastAPI, server-rendered pages |
 | `bankguard.simulation` | Seeded generator. Writes truth separately |
@@ -62,5 +63,6 @@ Any agent failure moves to deterministic conclusion using the evidence already c
 
 - Log fields and complaint text are untrusted. They are escaped in the UI and never placed in a prompt.
 - Investigation tools use a read-only SQLite connection and fixed parameterised queries.
-- Planned for M4: the web app accepts loopback hosts only, rejects cross-site form posts, and sends a `default-src 'self'` policy.
+- The web app accepts only configured hosts (loopback by default), refuses cross-site form posts by `Origin` and `Sec-Fetch-Site`, requires a per-process form token, and sends a `default-src 'self'` content security policy. Pages work without JavaScript.
+- Analyst decisions are appended to the `decisions` table. They never change a run, an event or a score.
 - There is no login. The app is for one analyst on one machine or a private network.

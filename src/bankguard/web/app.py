@@ -51,7 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     env = templates.env
     env.globals.update(money=money.show, when=timeutil.show, version=__version__, token=token,
                        bundles=BUNDLES, actions=cases.ACTIONS, outcomes=cases.OUTCOMES,
-                       outcome_title=playbook.outcome_title, rules=load_config("rules")["rules"])
+                       outcome_title=playbook.outcome_title, rules=load_config("rules")["rules"],
+                       slot_need={(h, slot["id"]): slot["need"] for h, spec in load_config("contracts")["hypotheses"].items()
+                                  for slot in spec["slots"]})
     env.filters["pretty"] = lambda raw: json.dumps(json.loads(raw), indent=2, ensure_ascii=False)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 

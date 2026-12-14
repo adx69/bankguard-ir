@@ -79,8 +79,13 @@ def main() -> None:
         note("Opened the comparison of original and replay", page, "05-compare")
         page.go_back()
 
-        tab_to(page, "el.type === 'radio' && el.value === 'request_more_evidence'")
-        page.keyboard.press("Space")
+        # A radio group is one Tab stop; arrow keys move between and select its options.
+        tab_to(page, "el.type === 'radio' && el.name === 'action'")
+        for _ in range(3):
+            if page.evaluate("document.activeElement.value") == "request_more_evidence":
+                break
+            page.keyboard.press("ArrowDown")
+        assert page.evaluate("document.activeElement.value === 'request_more_evidence' && document.activeElement.checked")
         tab_to(page, "el.tagName === 'TEXTAREA' && el.name === 'reason'")
         page.keyboard.type("Callback log for the approval is needed before deciding.")
         page.keyboard.press("Tab")

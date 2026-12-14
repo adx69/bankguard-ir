@@ -60,3 +60,17 @@ Run `claude` in the repo folder and say:
 - The coerced enrolment scenario is meant to fail. Report it; do not tune contracts to the simulator.
 - Benchmark labels are fixed before random record loss, so a sensible abstention can still count as a miss. State this next to the numbers.
 - A 30-case check on the `small` profile was used to look for bugs. It is not a benchmark result and should not be quoted as one.
+
+## Browser check (added at milestone 4)
+
+The server has no system browser and no sudo, so the check runs Chromium from the Playwright image against a local demo server:
+
+```bash
+uv run bankguard --home /tmp/bg seed && uv run bankguard --home /tmp/bg train
+BANKGUARD_PORT=8765 uv run bankguard --home /tmp/bg demo &
+docker run --rm --network host -v $PWD/scripts:/s:ro -v /tmp/bg-out:/out --user $(id -u):$(id -g) -e HOME=/tmp \
+  mcr.microsoft.com/playwright/python:v1.66.1-noble \
+  sh -c "pip install -q --user playwright==1.66.1; python /s/browser_check.py http://127.0.0.1:8765 /out"
+```
+
+It writes screenshots and `browser-check.json` (every request, and any that left the origin) to the output folder.
