@@ -128,6 +128,20 @@ def cmd_export(args: argparse.Namespace, settings: Settings) -> None:
     print(f"{folder}\n{folder.with_suffix('.zip')}\nChecksums: {'match' if not problems else '; '.join(problems)}")
 
 
+def cmd_benchmark(args: argparse.Namespace, settings: Settings) -> None:
+    from .evaluation import benchmark
+
+    out = args.out or settings.results_dir
+    print(f"Benchmark data goes to {settings.home / 'benchmark'}; your demo data is not touched.")
+    result = benchmark.run(settings, out, seed=args.seed)
+    for section in result["sections"][:3]:
+        print(f"\n{section['title']}")
+        for row in section["rows"]:
+            shown = ["unavailable" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v)) for v in row["values"]]
+            print(f"  {row['metric']:45} {'  '.join(f'{x:>12}' for x in shown)}")
+    print(f"\nWrote {out / 'benchmark.json'} and {out / 'benchmark.md'}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bankguard", description="Local incident investigation on synthetic data")
     parser.add_argument("--version", action="version", version=__version__)
@@ -160,6 +174,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("export", help="write an evidence pack for a run (or an incident's latest run)")
     p.add_argument("run", help="run_… or inc_…")
     p.set_defaults(func=cmd_export)
+    p = sub.add_parser("benchmark", help="seeded benchmark with 200 held-out cases; writes benchmarks/results")
+    p.add_argument("--seed", type=int, help="default from config/evaluation.toml")
+    p.add_argument("--out", type=Path, help="default benchmarks/results, or BANKGUARD_RESULTS")
+    p.set_defaults(func=cmd_benchmark)
     args = parser.parse_args(argv)
     settings = Settings(home=args.home) if args.home else Settings()
     try:

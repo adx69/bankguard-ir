@@ -1,0 +1,10 @@
+# Benchmark settings. Declared before results were seen. Bump `version` whenever a value changes.
+version = "evaluation-1.0.0"
+profile = "benchmark"
+seed = 7
+# Incidents one analyst can review per day in the test period. Recall and precision "at capacity" use
+# review_capacity_per_day x test days, taking incidents in priority order.
+review_capacity_per_day = 10
+# Outcome labels for macro F1. "inconclusive" is a class of its own, not a missing answer.
+labels = ["unauthorized_use", "legitimate_device_change", "processing_error", "inconclusive"]
+latency_percentiles = [50, 95]
