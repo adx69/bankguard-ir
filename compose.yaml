@@ -1,5 +1,7 @@
-# Private, single-analyst deployment. There is no login: publish on loopback (as here) or on a private
-# network behind your own access control. Do not expose it to the internet.
+# Private, single-analyst deployment, intended for a Dokploy "Docker Compose" application.
+# There is no login: publish on loopback (as here, reach it with an SSH tunnel), or remove `ports` and add a
+# private domain in Dokploy for service "bankguard", port 8000, behind your own access control.
+# Never expose it to the internet.
 services:
   bankguard:
     build: .
@@ -8,7 +10,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      # Add the private hostname you use to reach it, e.g. "127.0.0.1,localhost,bankguard.internal".
+      # With a Dokploy domain, set this in Dokploy's environment, e.g. "127.0.0.1,localhost,bankguard.internal".
       BANKGUARD_ALLOWED_HOSTS: ${BANKGUARD_ALLOWED_HOSTS:-127.0.0.1,localhost}
       # Optional local model. The agent accepts only a loopback endpoint, which inside a container is the
       # container itself: run Ollama alongside with network_mode: host, or leave unset for deterministic mode.

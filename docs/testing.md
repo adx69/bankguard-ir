@@ -37,8 +37,10 @@ Last result (2026-12-16, server): all steps passed, 28 requests, none outside th
 docker compose up -d --build
 curl -s 127.0.0.1:8000/healthz
 docker compose restart && curl -s 127.0.0.1:8000/healthz
-docker compose down -v   # removes the test volume
+docker compose down -v   # removes the test container and volume
 ```
+
+Docker on the server is for tests only; the deployment itself is run by Dokploy. Always finish with `down -v`.
 
 Last result (2026-12-16, server, Docker 29.10.1): the image built. The first start seeded and trained, the container became healthy in about 20 s, and an unknown Host header got 400. An investigation and an export inside the read-only container succeeded, and the run was still there after a restart without reseeding.
 
