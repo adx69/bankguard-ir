@@ -1,0 +1,39 @@
+# Failure analysis
+
+Figures are in [benchmarks/results/benchmark.md](../benchmarks/results/benchmark.md). This page explains each class of miss found in that run and in the hand-authored cases. It does not repeat the numbers, so it stays true when the benchmark is rerun with the same seed.
+
+The contracts and simulator were **not** tuned after these misses were found.
+
+## Investigation
+
+### Coerced enrolment (expected miss)
+Scenario `takeover_coerced_enrolment` and hand-authored case `coerced-enrolment`. The attacker persuades the customer to approve the new device from their old phone and to approve the payment. Every record then says the customer acted: a strong enrolment in the session and an approval of this exact payment. The contract for *legitimate device change* is met and *unauthorized use* is contradicted, so the system concludes a legitimate device change.
+**Why it is not fixed:** nothing in the four feeds distinguishes coercion from consent. Detecting it needs evidence the bank does not have here, such as call-centre records or the customer's account of a scam call. Weakening the contract to catch this case would turn every real device change into an abstention.
+
+### Deciding record lost before investigation
+Scenarios `takeover_new_device` and `device_change`. The simulator drops about 4% of confirmation and enrolment records at random, after the expected outcome is fixed.
+- When a takeover's denial is lost, *unauthorized use* lacks its independent second record. The run abstains with *independent denial: no record*. The takeover misses of this kind in the benchmark all show that unknown.
+- When a device change loses its enrolment or approval record, *legitimate device change* lacks a slot. The run abstains and names the missing enrolment or approval.
+These abstentions are what the contracts are meant to do: a missing record is never evidence. They are counted as misses because labels are fixed before loss. A reviewer who wants to separate them can filter the `rows` in `benchmark.json` by unknown reason `no_record`.
+
+### Deciding record in an unopened bundle
+Hand-authored case `related-other-dispute`. The only independent sign is another customer's dispute on the same device, which only the *related accounts* bundle returns. A run may open two bundles. The bundle chooser ranks *customer confirmation* and *session history* higher, because each can fill more of the missing evidence, so the run ends inconclusive with *independent denial* as an unknown, and its query log shows that the related accounts bundle was never opened.
+**Trade-off:** raising the bundle limit would catch this, at the cost of more queries for every case. The limit is part of the spec, and the run's own output says what it did not check.
+
+### Cases the system gets right but that look like misses elsewhere
+`confirmation_conflict`, `confirmation_missing`, `confirmation_other_payment`, `repeated_log_line`, `order_reference_missing` and `forgotten_purchase` are expected to be inconclusive and are. A confirmation for a different payment is never accepted for this one, and repeated log lines for one payment are not a double charge.
+
+## Grouping
+
+Every incident that mixes simulated activities still holds one customer: no incident mixes customers. The mixes are of two kinds:
+- **Repeat collapse across sessions.** The same rule firing for the same customer on two different ordinary sessions inside the collapse window (most often *login at an unusual hour*) becomes one unique alert. This is intended: an analyst sees one repeated alert, not two. It costs pairwise precision because the simulator treats each session as its own activity.
+- **An ordinary alert joined to a case.** An unusual-hour login on an ordinary session ended up in the same customer's later double-settlement case. Same person, different activity; the incident's *Links considered* table shows the reasons for the join.
+
+## Ranking
+
+- **Undisputed incidents only.** The declared capacity (10 incidents per test day) is larger than the number of silent takeovers in the test period, so recall at capacity is close to its maximum for both scorers there. PR-AUC is the more informative figure for that row, and precision at capacity is low by construction.
+- **Rules plus model vs rules alone.** The anomaly factor is capped and loses the share already counted by behavioural rules, so the model can reorder incidents but cannot dominate the score. Look-alike behaviour (night purchases, travel, device upgrades) is meant to score high on anomaly without being wrongdoing; the score labels anomaly as unusual behaviour, never as proof.
+
+## Local model
+
+No local model was available on the build machines, so there are no agent-mode results. The benchmark shows them as unavailable, not zero. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.

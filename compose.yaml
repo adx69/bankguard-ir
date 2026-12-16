@@ -1,0 +1,25 @@
+# Private, single-analyst deployment. There is no login: publish on loopback (as here) or on a private
+# network behind your own access control. Do not expose it to the internet.
+services:
+  bankguard:
+    build: .
+    image: bankguard-ir:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Add the private hostname you use to reach it, e.g. "127.0.0.1,localhost,bankguard.internal".
+      BANKGUARD_ALLOWED_HOSTS: ${BANKGUARD_ALLOWED_HOSTS:-127.0.0.1,localhost}
+      # Optional local model. The agent accepts only a loopback endpoint, which inside a container is the
+      # container itself: run Ollama alongside with network_mode: host, or leave unset for deterministic mode.
+      BANKGUARD_OLLAMA_MODEL: ${BANKGUARD_OLLAMA_MODEL:-}
+    volumes:
+      - bankguard-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  bankguard-data:

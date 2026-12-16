@@ -1,0 +1,48 @@
+# Testing
+
+```bash
+uv run pytest -q          # about 20 s on 4 CPUs, in parallel
+uv run ruff check src tests
+```
+
+## What the suite covers
+
+| Spec requirement | Where |
+|---|---|
+| Idempotent import, quarantine with reasons, raw records kept | `tests/test_ingest.py`, `tests/test_isolation.py` |
+| Truth never imported or read by the app; labels cannot enter inputs | `tests/test_isolation.py` |
+| Shared IPs, adjacent windows, delayed arrivals, duplicate imports | `tests/test_correlation.py` |
+| Future-data leakage (a later record cannot change an earlier feature row) | `tests/test_ranking.py` |
+| Score reconciliation (factors and deductions add up to the total) | `tests/test_ranking.py` |
+| Valid, contradictory and insufficient evidence; replay keeps both runs | `tests/test_investigation.py`, `tests/test_cli.py` |
+| Invalid bundle IDs, fabricated citations, missing model, timeout, budget exhaustion (labelled fake models) | `tests/test_agent.py`, `tests/test_investigation.py` |
+| Malicious text in logs: escaped in the UI, never in a prompt | `tests/test_web.py`, `tests/test_agent.py` |
+| Queue stage counts, filters, sorting, workspace sections, empty and error states | `tests/test_web.py` |
+| Unknown Host refused, cross-site posts refused, form token, strict CSP, no external references | `tests/test_web.py` |
+| Dispute form validation, raw record kept, queue rebuilt | `tests/test_web.py` |
+| Export integrity: files, checksums, tamper detected, links checked, fabricated citation blocks export, earlier exports kept | `tests/test_export.py` |
+| Offline: seed, train, investigate, fallback, export and web with every socket connection refused | `tests/test_offline.py` |
+| 12+ hand-authored cases in matched pairs; only documented limitations miss | `tests/test_evaluation.py` |
+| Benchmark output: shape, unavailable stays null, counts add up | `tests/test_evaluation.py` |
+
+## Browser check
+
+`scripts/browser_check.py` drives the main flow in a real Chromium using only the keyboard. It covers the skip link, opening the top disputed incident, a deterministic run, a replay with the confirmation set to approved, the comparison, an analyst decision, the evidence pack download and the benchmark page. It records every request and fails if any leaves the app's origin or if the console logs an error. It needs Playwright, so it is not part of `pytest`. See [handoff.md](handoff.md#browser-check-added-at-milestone-4) for running it from the Playwright Docker image.
+
+Last result (2026-12-16, server): all steps passed, 28 requests, none outside the origin, no console errors.
+
+## Docker check
+
+```bash
+docker compose up -d --build
+curl -s 127.0.0.1:8000/healthz
+docker compose restart && curl -s 127.0.0.1:8000/healthz
+docker compose down -v   # removes the test volume
+```
+
+Last result (2026-12-16, server, Docker 29.10.1): the image built. The first start seeded and trained, the container became healthy in about 20 s, and an unknown Host header got 400. An investigation and an export inside the read-only container succeeded, and the run was still there after a restart without reseeding.
+
+## Not tested
+
+- A real local model. Ollama was not installed on either build machine.
+- Browsers other than Chromium, and screen readers.

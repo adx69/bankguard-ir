@@ -14,9 +14,13 @@ uv run bankguard seed --reset            # demo data (deletes local var/ data)
 uv run bankguard train                   # fit the model and rescore
 uv run bankguard incidents --disputed    # ranked queue
 uv run bankguard investigate <id>        # add --replay-confirmation or --agent
+uv run bankguard demo                    # web UI on 127.0.0.1:8000
+uv run bankguard export <run_|inc_>      # evidence pack in var/exports
+uv run bankguard benchmark               # rewrites benchmarks/results (about 2 min)
+docker compose up -d --build             # single service, data in a volume
 ```
 
-Not built yet: `demo` (web server), `benchmark`, `export`. New machine: see [docs/handoff.md](docs/handoff.md).
+New machine: see [docs/handoff.md](docs/handoff.md). Testing notes: [docs/testing.md](docs/testing.md).
 
 ## Rules that must not be broken
 

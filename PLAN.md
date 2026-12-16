@@ -8,12 +8,12 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-14, server):** M0 to M4 done, on branch `worktree-m4-m5`. M5 next.
-- **Verified:** 89 tests pass, ruff clean. Real Chromium (Playwright Docker image), keyboard only, through `scripts/browser_check.py`: skip link, queue, hero incident, deterministic run, replay with approved confirmation, comparison, analyst decision, evidence pack download, benchmark view. 28 requests, none outside the app's origin, no console errors.
-- **Not verified:** any real local model (Ollama is not installed on the server). Docker build is not done yet; Docker 29.10 is installed on the server.
-- **Next step:** M5. Hand-authored cases in `bankguard.evaluation`, then `bankguard benchmark` writing `benchmarks/results/benchmark.json` in the `sections` format the benchmark view reads.
-- **Next failing test:** `tests/test_evaluation.py::test_hand_authored_cases_have_matched_pairs` (not written yet).
-- **Recovery command:** `uv sync && uv run pytest -q`. Browser check: see [docs/handoff.md](docs/handoff.md).
+- **State (2026-12-16, server):** M0 to M5 done, on branch `worktree-m4-m5` (pushed; not merged into `main`).
+- **Verified:** 95 tests pass, ruff clean. Keyboard-only browser check in real Chromium with no requests outside the origin. `bankguard benchmark` ran end to end (200 held-out cases) and its results are committed. Docker image built; Compose service seeded on first start, became healthy, kept data across a restart. Clean clone checked: see below.
+- **Not verified:** any real local model (Ollama is not installed on the server or laptop), so agent-mode benchmark results are unavailable. Browsers other than Chromium; screen readers.
+- **Next step:** owners review and merge `worktree-m4-m5`. Optional: install Ollama with a small model and rerun `BANKGUARD_OLLAMA_MODEL=<name> uv run bankguard benchmark` to fill the agent column.
+- **Next failing test:** none.
+- **Recovery command:** `uv sync && uv run pytest -q`
 
 ## Milestones
 
@@ -49,10 +49,10 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - **Exit check:** full flow verified in a real browser, keyboard only, no external requests
 
 ### M5 Proof
-- [ ] 12+ hand-authored cases with matched pairs
-- [ ] Benchmark with 200 held-out cases, results committed
-- [ ] Failure and safety tests from the spec (done for ingest, ranking, investigation, export and web; offline-with-network-blocked remains)
-- [ ] README, data dictionary, limitations, failure analyses, Dockerfile, Compose
+- [x] 12+ hand-authored cases with matched pairs (17 cases, 6 matched families)
+- [x] Benchmark with 200 held-out cases, results committed
+- [x] Failure and safety tests from the spec (map in docs/testing.md)
+- [x] README, data dictionary, limitations, failure analyses, Dockerfile, Compose
 - **Exit check:** clean clone runs setup, seed, train, demo, test, benchmark, export
 
 ## Environment facts (2026-12-09)

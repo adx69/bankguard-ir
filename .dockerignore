@@ -1,0 +1,11 @@
+.git
+.venv
+.claude
+var
+exports
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+.env
+.env.*

@@ -1,6 +1,6 @@
 # Architecture
 
-> Built so far: everything except `evaluation`, planned for M5.
+> All packages are built. Deployment: one container (`Dockerfile`, `compose.yaml`).
 
 One Python application. The CLI and the web UI call the same services over one SQLite file.
 
@@ -43,7 +43,7 @@ flowchart LR
 | `bankguard.playbooks` | Policies, templates, evidence pack |
 | `bankguard.web` | FastAPI, server-rendered pages |
 | `bankguard.simulation` | Seeded generator. Writes truth separately |
-| `bankguard.evaluation` | Hand-authored cases, metrics, benchmark |
+| `bankguard.evaluation` | Hand-authored cases, metrics, benchmark (writes `benchmarks/results/`) |
 
 `simulation` and `evaluation` are the only packages that may see truth. The application never imports them; a test parses imports to enforce this.
 
