@@ -13,7 +13,7 @@
 {% if not (a and b) %}
 <p class="state">Comparison needs two runs: the original and a replay. Go back to the <a href="/incidents/{{ i.incident_id }}#investigation">investigation</a> and start a replay that changes the customer confirmation.</p>
 {% else %}
-<p class="muted">Both runs are stored and unchanged. Only the customer confirmation differs between an original and its replay.</p>
+<p class="muted">Both runs are stored and unchanged. A replay changes one input, the customer confirmation record. The checks chosen after it can then differ, so other claims may appear or disappear; the query counts below show what each run looked at.</p>
 <table class="grid">
   <thead><tr><th scope="col"></th><th scope="col">Run A: {{ a.ordinal }}{% if a.overlay %}, replay {{ a.overlay }}{% else %}, as stored{% endif %}</th><th scope="col">Run B: {{ b.ordinal }}{% if b.overlay %}, replay {{ b.overlay }}{% else %}, as stored{% endif %}</th></tr></thead>
   <tbody>

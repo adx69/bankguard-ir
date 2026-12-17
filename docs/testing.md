@@ -5,6 +5,8 @@ uv run pytest -q          # about 20 s on 4 CPUs, in parallel
 uv run ruff check src tests
 ```
 
+CI (`.github/workflows/ci.yml`) runs lint, the tests with coverage, and a container smoke test (build, start, wait for health, check the queue and the host guard) on every push to `main` and every pull request.
+
 ## What the suite covers
 
 | Spec requirement | Where |

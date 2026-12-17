@@ -72,6 +72,18 @@ def test_workspace_shows_score_arithmetic_timeline_and_links(client, hero):
         assert text in html, text
 
 
+def test_why_not_higher_lists_the_largest_gap_first(client, settings, hero):
+    from bankguard.ranking.score import Score
+
+    with db.session(settings.db_path) as conn:
+        body = json.loads(conn.execute("SELECT score_body FROM incidents WHERE incident_id=?", (hero,)).fetchone()[0])
+    expected = [f.title for f in Score.model_validate(body).why_not_higher]
+    html = client.get(f"/incidents/{hero}").text
+    section = html.split("Why not higher?")[1].split("</ul>")[0]
+    shown = re.findall(r"<strong>([^<]+)</strong>:", section)
+    assert shown == expected and shown
+
+
 def test_untrusted_complaint_text_is_escaped(client, hero):
     html = client.get(f"/incidents/{hero}").text
     assert "<script>alert" not in html

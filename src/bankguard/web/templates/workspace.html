@@ -195,7 +195,7 @@
 {% for n in sc.notes %}<p class="state">{{ n }}</p>{% endfor %}
 <h3>Why not higher?</h3>
 <ul>
-{% for f in sc.factors|sort(attribute="points") if f.max - f.points >= 0.5 %}
+{% for f in gaps %}
   <li><strong>{{ f.title }}</strong>: {{ "%.1f"|format(f.points) }} of {{ f.max|int }}. {{ f.reason }}.</li>
 {% else %}<li>Every factor is at its maximum.</li>{% endfor %}
 </ul>

@@ -14,7 +14,7 @@ The spec asks for grouping, ranking and investigation metrics on 200 held-out ca
 - **Investigation:** each held-out disputed case is matched to the incident that holds its payment as a disputed payment. A case with no such incident, or whose run fails validation, counts as wrong. Macro F1 uses four classes, with *inconclusive* a class of its own.
 - **Unavailable:** a measurement that could not be made is written as `null` with a reason. The view shows *Unavailable* and the Markdown shows *unavailable*. Rows that do not apply to a mode say *not applicable*.
 - **Agent mode** runs only when a model is configured. Its true agent runs and its fallback runs are counted separately.
-- **Output:** `benchmarks/results/benchmark.json` (with a `sections` table list for display) and a generated `benchmark.md`. Documents link to them rather than copy numbers.
+- **Output:** `benchmarks/results/benchmark.json` (with a `sections` table list for display) and a generated `benchmark.md`. The README's headline table sits between `results:start` and `results:end` markers and is rewritten from the JSON by `bankguard benchmark` (or `--readme-only`); other documents link rather than copy numbers.
 
 ## Trade-offs
 Activity-level grouping truth penalises the intended collapse of repeated alerts across a customer's sessions. Labels fixed before record loss penalise correct abstentions. Both are kept, and explained in the failure analysis, rather than adjusted to raise the numbers.

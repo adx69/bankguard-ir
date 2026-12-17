@@ -1,10 +1,22 @@
 [project]
 name = "bankguard"
 version = "0.1.0"
-description = "Local-first defensive incident investigation workbench on synthetic bank data"
+description = "Evidence-cited, bounded investigation of disputed bank payments: local-first, offline, synthetic data"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "ADX" }, { name = "Sarthak" }]
+keywords = ["fraud-investigation", "account-takeover", "incident-response", "explainable-ai", "isolation-forest",
+            "llm-agents", "fastapi", "security"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Framework :: FastAPI",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
   "fastapi",
   "uvicorn",
@@ -16,6 +28,10 @@ dependencies = [
   "networkx",
   "joblib",
 ]
+
+[project.urls]
+Repository = "https://github.com/adx69/bankguard-ir"
+Documentation = "https://github.com/adx69/bankguard-ir/tree/main/docs"
 
 [project.scripts]
 bankguard = "bankguard.cli:main"

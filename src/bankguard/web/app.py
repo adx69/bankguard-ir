@@ -126,7 +126,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             decided = cases.decisions(c, incident_id)
         book = playbook.build(current) if current else None
         replay_ids = {e.event_id for e in current.replay_events} if current else set()
-        return page(request, "workspace.html", title=incident.row["title"], i=incident, runs=runs, run=current,
+        gaps = sorted((f for f in incident.score["factors"] if f["max"] - f["points"] >= 0.5),
+                      key=lambda f: f["points"] - f["max"])  # largest gap first, as Score.why_not_higher
+        return page(request, "workspace.html", title=incident.row["title"], i=incident, runs=runs, run=current, gaps=gaps,
                     raw=raw, decisions=decided, book=book, error=error, notice=notice, replay_ids=replay_ids,
                     findings_by_id={f.finding_id: f for f in current.findings} if current else {},
                     agent_ready=bool(settings.ollama_model), agent_model=settings.ollama_model)

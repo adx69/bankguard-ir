@@ -8,10 +8,10 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-16, server):** M0 to M5 done, on branch `worktree-m4-m5` (pushed; not merged into `main`).
-- **Verified:** 95 tests pass, ruff clean. Keyboard-only browser check in real Chromium with no requests outside the origin. `bankguard benchmark` ran end to end (200 held-out cases) and its results are committed. Docker image built; Compose service seeded on first start, became healthy, kept data across a restart, then was removed (Docker on the server is for tests only; Dokploy runs the deployment). Clean clone of the branch ran setup, seed, train, demo, investigate, export, test, lint and benchmark; the benchmark reproduced the committed metrics, with only timestamps and latency differing.
-- **Not verified:** any real local model (Ollama is not installed on the server or laptop), so agent-mode benchmark results are unavailable. Browsers other than Chromium; screen readers.
-- **Next step:** owners review and merge `worktree-m4-m5`, then create the Dokploy Compose application (see README, *Docker and private deployment*). Optional: install Ollama with a small model and rerun `BANKGUARD_OLLAMA_MODEL=<name> uv run bankguard benchmark` to fill the agent column.
+- **State (2026-12-17, server):** M0 to M5 done and on `main`. Presentation pass done: CI workflow (lint, tests with coverage, container smoke test), README rewritten with screenshots, highlights and a results table generated from `benchmark.json`, threat model, package metadata.
+- **Verified:** 97 tests pass, ruff clean, 96% line coverage locally. Workflow passes actionlint and its commands pass locally. Keyboard-only browser check in real Chromium; benchmark end to end; Docker image built and Compose service checked, then removed (Docker on the server is for tests only; Dokploy runs the deployment). Clean clone ran setup, seed, train, demo, investigate, export, test, lint and benchmark.
+- **Not verified:** the workflow on GitHub itself (no `gh` on the server; check the Actions tab after the push). Any real local model (Ollama not installed), so agent-mode results are unavailable. Browsers other than Chromium; screen readers.
+- **Next step:** check the first CI run on GitHub. Create the Dokploy Compose application. Optional: run a small Ollama model and rerun `bankguard benchmark` to fill the agent row.
 - **Next failing test:** none.
 - **Recovery command:** `uv sync && uv run pytest -q`
 

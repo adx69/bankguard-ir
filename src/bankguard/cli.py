@@ -132,8 +132,15 @@ def cmd_benchmark(args: argparse.Namespace, settings: Settings) -> None:
     from .evaluation import benchmark
 
     out = args.out or settings.results_dir
+    if args.readme_only:
+        result = json.loads((out / "benchmark.json").read_text(encoding="utf-8"))
+        print("README results block updated" if benchmark.sync_readme(Path("README.md"), result)
+              else "No README.md with results markers here")
+        return
     print(f"Benchmark data goes to {settings.home / 'benchmark'}; your demo data is not touched.")
     result = benchmark.run(settings, out, seed=args.seed)
+    if benchmark.sync_readme(Path("README.md"), result):
+        print("README results block updated from the new results")
     for section in result["sections"][:3]:
         print(f"\n{section['title']}")
         for row in section["rows"]:
@@ -177,6 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("benchmark", help="seeded benchmark with 200 held-out cases; writes benchmarks/results")
     p.add_argument("--seed", type=int, help="default from config/evaluation.toml")
     p.add_argument("--out", type=Path, help="default benchmarks/results, or BANKGUARD_RESULTS")
+    p.add_argument("--readme-only", action="store_true", help="refresh README's results block from the saved file")
     p.set_defaults(func=cmd_benchmark)
     args = parser.parse_args(argv)
     settings = Settings(home=args.home) if args.home else Settings()

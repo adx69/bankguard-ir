@@ -16,7 +16,7 @@ uv run bankguard incidents --disputed    # ranked queue
 uv run bankguard investigate <id>        # add --replay-confirmation or --agent
 uv run bankguard demo                    # web UI on 127.0.0.1:8000
 uv run bankguard export <run_|inc_>      # evidence pack in var/exports
-uv run bankguard benchmark               # rewrites benchmarks/results (about 2 min)
+uv run bankguard benchmark               # rewrites benchmarks/results and README's results block (about 2 min)
 docker compose up -d --build             # single service, data in a volume
 ```
 
@@ -31,7 +31,7 @@ New machine: see [docs/handoff.md](docs/handoff.md). Testing notes: [docs/testin
 - **Budgets live in code.** 3 model calls, 2 bundles, 10 tool calls, 30 s, one `Budget` per run, never reset.
 - **The model only picks IDs.** It cannot score, write SQL, name tools freely, or override a contract.
 - **Offline at runtime.** No external hosts, fonts, CDNs or model downloads. Bind to loopback.
-- **No invented numbers.** Metrics come from `benchmarks/results/*.json`. Unavailable is shown as unavailable, not zero.
+- **No invented numbers.** Metrics come from `benchmarks/results/*.json`. Unavailable is shown as unavailable, not zero. The README results block is generated; never edit it by hand.
 - Money is integer paise. Timestamps are stored in UTC with the source timezone kept.
 - Thresholds and weights live in versioned files under `src/bankguard/config/`. Bump the version when changing one.
 

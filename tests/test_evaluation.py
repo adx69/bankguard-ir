@@ -78,3 +78,15 @@ def test_benchmark_counts_add_up(small):
     assert det["tool_calls_max"] <= 10 and det["bundles_max"] <= 2
     g = result["grouping"]
     assert g["pairs_correct"] <= min(g["pairs_predicted"], g["pairs_actual"])
+
+
+def test_readme_block_is_regenerated_from_results(small, tmp_path):
+    result, _ = small
+    readme = tmp_path / "README.md"
+    readme.write_text(f"intro\n{benchmark.README_START}\nstale 0.999\n{benchmark.README_END}\noutro\n")
+    assert benchmark.sync_readme(readme, result)
+    text = readme.read_text()
+    assert "stale" not in text and text.startswith("intro") and text.endswith("outro\n")
+    assert f"{result['investigation']['deterministic']['macro_f1']:.3f}" in text
+    assert "| Local-model agent | unavailable |" in text
+    assert not benchmark.sync_readme(tmp_path / "missing.md", result)
