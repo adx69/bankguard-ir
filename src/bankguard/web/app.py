@@ -26,6 +26,7 @@ from ..investigate.engine import Run
 from ..investigate.evidence import BUNDLES
 from ..investigate.runs import list_runs, load_run, start_run
 from ..ml import model as ml
+from ..network import neighbourhood, rings
 from ..playbooks import pack, playbook
 from ..playbooks.policy import load_policy
 from .benchmark import load_results
@@ -124,12 +125,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             current = next((r for r in runs if r.run_id == run), runs[-1] if runs else None)
             raw = {r.event.event_id: cases.raw_record(c, r.event) for r in incident.timeline}
             decided = cases.decisions(c, incident_id)
+            net = neighbourhood.neighbourhood(c, incident.entities, incident.row["first_at"])
         book = playbook.build(current) if current else None
         replay_ids = {e.event_id for e in current.replay_events} if current else set()
         gaps = sorted((f for f in incident.score["factors"] if f["max"] - f["points"] >= 0.5),
                       key=lambda f: f["points"] - f["max"])  # largest gap first, as Score.why_not_higher
         return page(request, "workspace.html", title=incident.row["title"], i=incident, runs=runs, run=current, gaps=gaps,
-                    raw=raw, decisions=decided, book=book, error=error, notice=notice, replay_ids=replay_ids,
+                    raw=raw, decisions=decided, book=book, error=error, notice=notice, replay_ids=replay_ids, net=net,
                     findings_by_id={f.finding_id: f for f in current.findings} if current else {},
                     agent_ready=bool(settings.ollama_model), agent_model=settings.ollama_model)
 
@@ -253,6 +255,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         results, problem = load_results(settings.results_dir)
         return page(request, "benchmark.html", title="Benchmark", results=results, problem=problem,
                     results_dir=str(settings.results_dir))
+
+    @app.get("/network", response_class=HTMLResponse)
+    def network(request: Request):
+        with closing(conn()) as c:
+            if not c.execute("SELECT 1 FROM incidents LIMIT 1").fetchone():
+                raise NoData
+            found = rings.rings(c)
+        return page(request, "network.html", title="Payment rings", rings=found,
+                    drawings={r.ring_id: rings.draw(r) for r in found[:12]})
 
     @app.get("/policies", response_class=HTMLResponse)
     def policies(request: Request):

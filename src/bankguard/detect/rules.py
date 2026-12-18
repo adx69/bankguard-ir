@@ -84,6 +84,22 @@ def _evaluate(e: Event, history: History, config: dict) -> list[Alert]:
                  f"{money.show(e.amount_paise)} is over the fixed limit used when history is short "
                  f"({len(amounts)} earlier payments)")
 
+        rule = rules["payment.payee_fan_in"]
+        prior_payments = distinct_payments(history.prior(e.user_id, e.type, e.occurred_at))
+        if (e.payee_id and len(prior_payments) >= rule["min_history_payments"]
+                and e.payee_id not in {p.payee_id for p in prior_payments}):
+            first = history.first_payers(e.payee_id, e.occurred_at)
+            since = timeutil.shift(e.occurred_at, days=-rule["window_days"])
+            others = [u for u, at in first.items() if u != e.user_id and at >= since]
+            debut = min(first.values(), default=None)
+            # Only a payee that was absent for the first `quiet_days` on record counts as new to the bank.
+            quiet = debut and history.start and timeutil.minutes_between(history.start, debut) >= rule["quiet_days"] * 1440
+            if quiet and len(others) >= rule["other_new_payers"] and len(others) == len(first):
+                # Other customers' records stay out of the evidence, so an incident never mixes customers.
+                fire("payment.payee_fan_in", e.payee_id,
+                     f"First payment to a payee new to the bank: {len(others)} other customers started paying it "
+                     f"in the previous {rule['window_days']} days")
+
         rule = rules["payment.velocity"]
         recent = history.prior(e.user_id, e.type, e.occurred_at, rule["window_minutes"])
         distinct = {p.payment_id for p in recent} | {e.payment_id}

@@ -14,7 +14,9 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 START = datetime(2026, 3, 1, tzinfo=IST)
-GENERATOR_VERSION = "sim-1.0.0"
+GENERATOR_VERSION = "sim-1.1.0"
+# Share of eligible takeovers that pay one of a few mule accounts instead of a fresh payee.
+MULE_SHARE = 0.5
 
 UNAUTHORIZED, LEGITIMATE, PROCESSING, INCONCLUSIVE = (
     "unauthorized_use", "legitimate_device_change", "processing_error", "inconclusive",
@@ -85,6 +87,9 @@ class World:
     records: dict[str, list[dict]] = field(init=False)
     activity: dict[str, str] = field(default_factory=dict)  # "source:record_id" -> activity
     malicious: set[str] = field(default_factory=set)
+    mules: list[str] = field(default_factory=list)  # payee IDs that collect money from several takeovers
+    # Benign look-alikes for mules: shops that open mid-period and several customers start paying.
+    new_merchants: list[tuple[str, int]] = field(default_factory=list)  # (payee, opening day)
     cases: list[dict] = field(default_factory=list)
     loss: float = 0.04
 
@@ -197,7 +202,14 @@ def ordinary_session(w: World, c: Customer, at: datetime) -> None:
     w.auth(act, at, c.id, "LOGIN", sess=sess, dev=dev, ip=ip)
     for _ in range(rng.choices([0, 1, 2], [35, 50, 15])[0]):
         at += timedelta(seconds=rng.randint(40, 600))
-        payee = rng.choice(c.payees) if rng.random() < 0.88 else w.ref("PYE")
+        if rng.random() < 0.88:
+            payee = rng.choice(c.payees)
+        else:
+            day = (at - START).days
+            open_now = [m for m, opened in w.new_merchants if opened <= day and m not in c.payees]
+            payee = rng.choice(open_now) if open_now and rng.random() < 0.12 else w.ref("PYE")
+            if payee in open_now:
+                c.payees.append(payee)  # a customer who tries the new shop keeps using it
         p = w.payment(w.amount_for(c, 6 if rng.random() < 0.02 else 1), payee,
                       None if rng.random() < 0.015 else sess, None if rng.random() < 0.015 else dev, ip)
         w.flow(act, at, c.id, p, fail=rng.random() < 0.03)
@@ -238,7 +250,7 @@ def lookalike(w: World, c: Customer, day: int, kind: str) -> None:
 
 # --- disputed and silent cases -----------------------------------------------------------
 def takeover(w: World, c: Customer, day: int, act: str, rng: random.Random, confirm: str | None,
-             disputed: bool = True, enrolment: str | None = "vary") -> tuple[dict, list[str]]:
+             disputed: bool = True, enrolment: str | None = "vary", to_mule: str | None = None) -> tuple[dict, list[str]]:
     """Attacker signs in on a device the customer has not used. `rng` fixes the facts shared by matched pairs."""
     sess, dev = w.ref("SES"), w.ref("DEV")
     night = rng.random() < 0.55
@@ -254,6 +266,16 @@ def takeover(w: World, c: Customer, day: int, act: str, rng: random.Random, conf
         w.enrol(act, at + timedelta(seconds=30), c.id, dev, sess, how, ip)
     scale = rng.uniform(0.8, 2.0) if rng.random() < 0.25 else rng.lognormvariate(1.8, 0.6)
     payee = w.ref("PYE") if rng.random() < 0.92 else rng.choice(c.payees)
+    # A mule payee can give a second, independent sign of unauthorized use (other customers disputed payments
+    # to it). Expected outcomes are fixed by scenario, so mules go only where that outcome is already
+    # unauthorized use (a denial on file) or where nobody disputes. Variants built to test an approval, a
+    # missing confirmation or a confirmation of another payment keep a fresh payee. Both draws always happen,
+    # so matched variants keep the same other facts.
+    mule_draw, mule_pick = rng.random(), rng.randrange(1_000_000)
+    if to_mule:
+        payee = to_mule
+    elif w.mules and mule_draw < MULE_SHARE and (confirm == "denied" or not disputed):
+        payee = w.mules[mule_pick % len(w.mules)]
     first = None
     for _ in range(rng.choices([1, 2, 3], [65, 25, 10])[0]):
         at += timedelta(seconds=rng.randint(60, 420))
@@ -357,7 +379,7 @@ def add_hero(w: World, people: list[Customer]) -> None:
         w.auth(act, base + timedelta(minutes=5, seconds=i * 40), hero.id, "LOGIN", False, dev=dev, ip=office)
     login = w.auth(act, base + timedelta(minutes=9, seconds=12), hero.id, "LOGIN", sess=sess, dev=dev, ip=office)
     w.enrol(act, base + timedelta(minutes=10, seconds=5), hero.id, dev, sess, "sms_otp", office)
-    p = w.payment(49_999, w.ref("PYE"), sess, dev, office)
+    p = w.payment(49_999, w.mules[0] if w.mules else w.ref("PYE"), sess, dev, office)
     w.flow(act, base + timedelta(minutes=13), hero.id, p)
     w.loss, loss = 0.0, w.loss
     denial = w.confirm(act, base + timedelta(hours=7, minutes=40), hero.id, p, "denied", "callback")
@@ -375,13 +397,21 @@ def add_hero(w: World, people: list[Customer]) -> None:
     w.auth(other, base + timedelta(minutes=4), colleague.id, "LOGIN", sess=sess2, dev=dev2, ip=office)
     w.flow(other, base + timedelta(minutes=8), colleague.id,
            w.payment(colleague.amount, colleague.payees[0], sess2, dev2, office))
+    # In the two days before, two other customers' sessions were taken over and paid the same mule account.
+    # Nobody disputed those, so only the payee's sudden fan-in connects them to the hero's payment.
+    for back in (2, 1):
+        ring = w.ref("act")
+        takeover(w, people.pop(), day - back, ring, w.rng, None, disputed=False, to_mule=w.mules[0])
+        w.malicious.add(ring)
 
 
 def generate(profile_name: str, seed: int) -> World:
     profile = PROFILES[profile_name]
     w = World(seed=seed, profile=profile)
     everyone = make_customers(w)
+    w.mules = [w.ref("PYE") for _ in range(max(2, profile.users // 50))]
     total = profile.history_days + profile.validation_days + profile.test_days
+    w.new_merchants = [(w.ref("PYE"), w.rng.randint(total // 3, total - 2)) for _ in range(max(2, profile.users // 100))]
     for c in everyone:
         for day in range(c.joined_day, total):
             for _ in range(int(c.rate) + (w.rng.random() < c.rate % 1)):
@@ -457,5 +487,6 @@ def write(w: World, home: Path) -> dict:
         "warning": "Evaluation only. The application must never read this file.",
         "profile": p.name, "seed": w.seed, "generator_version": GENERATOR_VERSION,
         "activity_of_record": w.activity, "malicious_activities": sorted(w.malicious), "cases": w.cases,
+        "mule_payees": w.mules, "new_merchants": [m for m, _ in w.new_merchants],
     }), encoding="utf-8")
     return counts

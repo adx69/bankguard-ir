@@ -84,6 +84,22 @@ def test_why_not_higher_lists_the_largest_gap_first(client, settings, hero):
     assert shown == expected and shown
 
 
+def test_workspace_network_is_context_with_a_text_equivalent(client, hero):
+    section = client.get(f"/incidents/{hero}").text.split('id="network"')[1]
+    assert "<svg" in section and "<table" in section and "does not change the score" in section
+    assert "new to the bank" in section and "An address alone never joins incidents" in section
+    assert "⚑" in section  # the walkthrough payee was also paid by a customer who disputed
+
+
+def test_network_page_shows_the_mule_ring_around_the_walkthrough_case(client, settings, hero):
+    html = client.get("/network").text
+    with db.session(settings.db_path) as conn:
+        user = json.loads(conn.execute("SELECT user_ids FROM incidents WHERE incident_id=?", (hero,)).fetchone()[0])[0]
+    first_ring = html.split("<section")[1]
+    assert user in first_ring and "⚑" in first_ring and "A ring is a lead, not evidence" in html
+    assert f'href="/incidents/{hero}"' in first_ring
+
+
 def test_untrusted_complaint_text_is_escaped(client, hero):
     html = client.get(f"/incidents/{hero}").text
     assert "<script>alert" not in html
@@ -91,7 +107,7 @@ def test_untrusted_complaint_text_is_escaped(client, hero):
 
 
 def test_every_response_sets_a_strict_policy_and_makes_no_external_reference(client, hero):
-    for url in ("/", f"/incidents/{hero}", "/benchmark", "/policies", "/disputes/new", "/static/style.css"):
+    for url in ("/", f"/incidents/{hero}", "/benchmark", "/policies", "/disputes/new", "/network", "/static/style.css"):
         r = client.get(url)
         assert "default-src 'self'" in r.headers["content-security-policy"], url
         assert not re.search(r"(src|href|action)=\"(https?:)?//", r.text), url
@@ -184,3 +200,4 @@ def test_empty_state_before_seeding(tmp_path):
     c = TestClient(create_app(Settings(home=tmp_path, ollama_model=None)))
     html = c.get("/").text
     assert "No data yet" in html and "bankguard seed" in html
+    assert "No data yet" in c.get("/network").text

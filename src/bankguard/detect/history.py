@@ -18,10 +18,23 @@ class History:
     def __init__(self) -> None:
         self._by_type: dict[tuple[str, EventType], list[tuple[str, str]]] = defaultdict(list)
         self._events: dict[str, Event] = {}
+        self._payee: dict[str, list[tuple[str, str]]] = defaultdict(list)  # payee -> (occurred_at, user_id)
+        self.start: str | None = None  # earliest record on file
 
     def add(self, event: Event) -> None:
         self._events[event.event_id] = event
+        self.start = min(self.start or event.occurred_at, event.occurred_at)
         insort(self._by_type[event.user_id, event.type], (event.occurred_at, event.event_id))
+        if event.type is EventType.PAYMENT_INITIATED and event.payee_id:
+            insort(self._payee[event.payee_id], (event.occurred_at, event.user_id))
+
+    def first_payers(self, payee: str, before: str) -> dict[str, str]:
+        """Each customer's first payment to `payee` strictly before `before`, oldest first."""
+        rows = self._payee.get(payee, [])
+        first: dict[str, str] = {}
+        for at, user in rows[:bisect_left(rows, (before, ""))]:
+            first.setdefault(user, at)
+        return first
 
     def prior(self, user: str, kind: EventType, before: str, minutes: float | None = None) -> list[Event]:
         """Events of one type strictly before `before`, optionally limited to a trailing window."""

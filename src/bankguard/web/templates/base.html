@@ -15,6 +15,7 @@
     <ul>
       <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Queue</a></li>
       <li><a href="/disputes/new" {% if request.url.path.startswith("/disputes") %}aria-current="page"{% endif %}>Record a dispute</a></li>
+      <li><a href="/network" {% if request.url.path == "/network" %}aria-current="page"{% endif %}>Network</a></li>
       <li><a href="/benchmark" {% if request.url.path == "/benchmark" %}aria-current="page"{% endif %}>Benchmark</a></li>
       <li><a href="/policies" {% if request.url.path == "/policies" %}aria-current="page"{% endif %}>Policy</a></li>
     </ul>

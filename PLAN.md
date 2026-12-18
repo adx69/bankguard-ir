@@ -55,6 +55,16 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - [x] README, data dictionary, limitations, failure analyses, Dockerfile, Compose
 - **Exit check:** clean clone runs setup, seed, train, demo, test, benchmark, export
 
+### M6 Networks, learned models, analytics
+- [x] Mule payees and new-shop decoys in the simulator (sim-1.1.0), prior-only payee fan-in rule (rules-1.1.0), incident network view and payment rings page
+- [ ] Training datasets built on CPU from seeds disjoint from the benchmark, with a manifest
+- [ ] Learned scorecard ranker (JSON weights, per-feature contributions) against the points score and a GBDT reference
+- [ ] Learned check-picker: oracle labels, CPU decision-tree policy, Colab LoRA fine-tune of a small model, CPU latency check
+- [ ] Model monitoring page (drift, score distributions, model cards)
+- [ ] Rule backtesting lab
+- [ ] Analytics dashboard
+- **Exit check:** benchmark reports every new model against its baseline on held-out seeds; all pages pass the keyboard browser check with no external requests
+
 ## Environment facts (2026-12-09)
 
 | Item | State | Effect |

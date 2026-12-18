@@ -76,3 +76,21 @@ details > summary { cursor: pointer; padding: .2rem 0; }
 .trace { font-size: .9rem; }
 .cols { columns: 3 16rem; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Network graphs: inline SVG, meaning carried by shape, line style and text as well as colour. */
+.graph { margin: .5rem 0 1rem; background: var(--panel); border: 1px solid var(--line); padding: .5rem; }
+.graph svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.g-head { font-size: 13px; font-weight: 600; fill: var(--muted); }
+.g-edge { stroke-width: 1.5; }
+.g-focus-edge, .g-edge.g-focus { stroke: var(--ink); stroke-width: 2; }
+.g-edge.g-context { stroke: #8794a5; stroke-dasharray: 5 4; }
+.g-edge.g-alert { stroke: var(--bad); stroke-width: 2; }
+.g-node circle, .g-node rect, .g-node polygon { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+.g-node.g-focus circle, .g-node.g-focus rect, .g-node.g-focus polygon { fill: var(--brand); stroke: var(--brand); }
+.g-node.g-focus .g-glyph { fill: #fff; }
+.g-node.g-disputed circle { stroke: var(--bad); stroke-width: 3; }
+.g-label { font-size: 12px; fill: var(--ink); }
+.g-flag { font-size: 11px; fill: var(--bad); }
+.g-glyph { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.g-node a:focus circle, .g-node a:focus rect, .g-node a:focus polygon { stroke: var(--link); stroke-width: 4; }
+.g-node a .g-label { fill: var(--link); text-decoration: underline; }

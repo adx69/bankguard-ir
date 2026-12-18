@@ -1,0 +1,24 @@
+{# Inline SVG for a small column graph. Shape and line style carry meaning as well as colour. #}
+{% macro graph(d, gid, label) %}
+<figure class="graph">
+<svg width="{{ d.width }}" height="{{ d.height }}" viewBox="0 0 {{ d.width }} {{ d.height }}" role="img" aria-labelledby="{{ gid }}-t" preserveAspectRatio="xMidYMin meet">
+<title id="{{ gid }}-t">{{ label }}</title>
+{% for x, heading in d.headings %}<text x="{{ x }}" y="22" class="g-head" text-anchor="middle">{{ heading }}</text>{% endfor %}
+{% for a, b, e in d.edges %}<line x1="{{ a.x }}" y1="{{ a.y }}" x2="{{ b.x }}" y2="{{ b.y }}" class="g-edge g-{{ e.style }}"><title>{{ e.note }}</title></line>
+{% endfor %}
+{% for n in d.nodes %}
+<g class="g-node g-{{ n.kind }}{% if n.focus %} g-focus{% endif %}{% if 'disputed a payment' in n.flags %} g-disputed{% endif %}" transform="translate({{ n.x }},{{ n.y }})">
+{% if n.href %}<a href="{{ n.href }}">{% endif %}
+<title>{{ n.title }}</title>
+{% if n.kind == "customer" %}<circle r="8"/>{% elif n.kind == "device" %}<rect x="-7" y="-7" width="14" height="14" rx="2"/>{% elif n.kind == "address" %}<polygon points="0,-9 9,0 0,9 -9,0"/>{% else %}<rect x="-10" y="-8" width="20" height="16" rx="3"/><text class="g-glyph" y="4" text-anchor="middle">₹</text>{% endif %}
+{% set lx = -14 if n.side == "end" else 14 if n.side == "start" else 0 %}
+{% set ly = -14 if n.side == "middle" else 4 %}
+<text class="g-label" x="{{ lx }}" y="{{ ly }}" text-anchor="{{ n.side }}">{{ n.label }}</text>
+{% if n.flags %}<text class="g-flag" x="{{ lx }}" y="{{ ly + 15 if n.side != 'middle' else 26 }}" text-anchor="{{ n.side }}">{% for f in n.flags %}{% if f == "disputed a payment" %}⚑ disputed{% elif f.startswith("new to the bank") %}new to the bank{% elif f.startswith("context only") %}context only{% elif f.startswith("paid from a device") %}new device{% else %}{{ f }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</text>{% endif %}
+{% if n.href %}</a>{% endif %}
+</g>
+{% endfor %}
+</svg>
+<figcaption class="small muted">● customer · ■ device · ◆ network address · ₹ payee. Solid dark lines belong to this incident or ring; dashed lines are other customers; red lines lead to a customer who disputed a payment (⚑). Hover a shape or line for details. The table below lists the same information.</figcaption>
+</figure>
+{% endmacro %}

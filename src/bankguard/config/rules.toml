@@ -1,5 +1,5 @@
 # Detection and correlation. Bump `version` whenever a value changes.
-version = "rules-1.0.0"
+version = "rules-1.1.0"
 
 [collapse]
 # Repeats of one rule on one entity join the first alert if they fall inside this window.
@@ -47,6 +47,16 @@ points = 7
 behavioural = true
 threshold = 4
 window_minutes = 15
+
+[rules."payment.payee_fan_in"]
+title = "New payee that several other customers just started paying"
+points = 8
+behavioural = false
+min_history_payments = 8
+other_new_payers = 2
+window_days = 14
+# The payee must be absent from at least this many days of records before its first payment.
+quiet_days = 7
 
 [rules."payment.duplicate_settlement"]
 title = "Two settled payments share one order"

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_graph.html" import graph %}
+{% block main %}
+<h1>Payment rings</h1>
+<p class="summary">Groups of customers who started paying the same payees, where each payee was new to the bank
+(absent from the first days on record). Found with Louvain community detection on a graph of customers, those payees
+and devices shared between customers.</p>
+<p class="state">A ring is a lead, not evidence. A newly opened shop forms a ring too. The columns show the signs that
+tell them apart: disputes, and payments from a device first seen that day. Nothing on this page changes a score, joins
+incidents or fills an evidence contract.</p>
+{% if rings %}
+<table class="grid">
+  <caption>{{ rings|length }} ring{{ "s" if rings|length != 1 }} with at least 3 customers, most disputes first</caption>
+  <thead><tr><th scope="col">Ring</th><th scope="col" class="num">Customers</th><th scope="col" class="num">Payees</th><th scope="col" class="num">Payments</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Disputed</th><th scope="col" class="num">New device</th><th scope="col">Active</th></tr></thead>
+  <tbody>{% for r in rings %}<tr>
+    <td>{% if r.ring_id in drawings %}<a href="#{{ r.ring_id }}"><code>{{ r.ring_id }}</code></a>{% else %}<code>{{ r.ring_id }}</code>{% endif %}</td>
+    <td class="num">{{ r.customers|length }}</td><td class="num">{{ r.payees|length }}</td><td class="num">{{ r.payments }}</td>
+    <td class="num">{{ money(r.amount_paise) }}</td>
+    <td class="num">{% if r.disputed %}<span class="label label-bad">⚑ {{ r.disputed|length }}</span>{% else %}0{% endif %}</td>
+    <td class="num">{{ r.new_device|length }}</td>
+    <td class="small">{{ when(r.first_at) }} to {{ when(r.last_at) }}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% for r in rings if r.ring_id in drawings %}
+<section id="{{ r.ring_id }}" aria-labelledby="h-{{ r.ring_id }}">
+<h2 id="h-{{ r.ring_id }}">Ring <code>{{ r.ring_id }}</code></h2>
+<p>{{ r.customers|length }} customers paid {{ r.payees|length }} payee{{ "s" if r.payees|length != 1 }} new to the bank,
+{{ r.payments }} payment{{ "s" if r.payments != 1 }} in all, totalling {{ money(r.amount_paise) }}.
+{{ r.disputed|length }} disputed a payment; {{ r.new_device|length }} paid from a device first seen that day.</p>
+{{ graph(drawings[r.ring_id], "g" ~ loop.index, "Ring " ~ r.ring_id ~ ": customers and the payees they paid") }}
+<table class="grid">
+  <caption>Customers in this ring</caption>
+  <thead><tr><th scope="col">Customer</th><th scope="col">Disputed a payment</th><th scope="col">Paid from a new device</th><th scope="col">Their incident</th></tr></thead>
+  <tbody>{% for u in r.customers %}<tr><td><code>{{ u }}</code></td>
+    <td>{% if u in r.disputed %}<span class="label label-bad">⚑ Yes</span>{% else %}No{% endif %}</td>
+    <td>{{ "Yes" if u in r.new_device else "No" }}</td>
+    <td>{% if u in r.incidents %}<a href="/incidents/{{ r.incidents[u] }}"><code>{{ r.incidents[u] }}</code></a>{% else %}<span class="muted">none</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+{% endfor %}
+{% else %}
+<p class="state">No ring of 3 or more customers around a payee new to the bank.</p>
+{% endif %}
+{% endblock %}

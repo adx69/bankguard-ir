@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_graph.html" import graph %}
 {% macro status_label(status) -%}
 {%- set text = {"supported": "Supported", "contradicted": "Contradicted", "insufficient": "Not enough evidence"}[status] -%}
 <span class="label label-{{ {'supported': 'good', 'contradicted': 'bad', 'insufficient': 'warn'}[status] }}">{{ {"supported": "✓", "contradicted": "✗", "insufficient": "?"}[status] }} {{ text }}</span>
@@ -24,7 +25,7 @@
 
 <nav class="toc" aria-label="On this page">
   <a href="#investigation">Investigation</a> <a href="#playbook">Playbook</a> <a href="#decisions">Decisions</a>
-  <a href="#score">Score</a> <a href="#timeline">Timeline and records</a> <a href="#entities">Entities and links</a>
+  <a href="#score">Score</a> <a href="#timeline">Timeline and records</a> <a href="#entities">Entities and links</a> <a href="#network">Network</a>
 </nav>
 
 <section id="investigation" aria-labelledby="h-inv">
@@ -268,5 +269,26 @@
     <td>{% if l.other_incident %}<a href="/incidents/{{ l.other_incident }}"><code>{{ l.other_incident }}</code></a>{% else %}Same incident{% endif %}</td></tr>{% endfor %}</tbody>
 </table>
 {% else %}<p class="state">No candidate links. This incident is a single group of alerts.</p>{% endif %}
+</section>
+
+<section id="network" aria-labelledby="h-net">
+<h2 id="h-net">Network</h2>
+<p class="muted">Other customers who share this incident's devices, network addresses or payees, as of the data cut-off.
+This is context for you to judge. It does not change the score, join incidents or count as evidence.</p>
+{% if net.drawing %}
+{{ graph(net.drawing, "nb", "Customers sharing a device, address or payee with this incident") }}
+<table class="grid">
+  <caption>The same information as the drawing{% if net.truncated %}; only the {{ net.max_others }} most recent are shown for {{ net.truncated|join(", ") }}{% endif %}</caption>
+  <thead><tr><th scope="col">Other customer</th><th scope="col">Shares</th><th scope="col">Since</th><th scope="col" class="num">Payments</th><th scope="col">Disputed a payment</th><th scope="col">Their incident</th></tr></thead>
+  <tbody>{% for n in net.neighbours %}<tr>
+    <td><code>{{ n.user_id }}</code></td>
+    <td>{{ {"device": "Device", "address": "Network address", "payee": "Payee"}[n.via_kind] }} <code>{{ n.via }}</code>{% if n.via_kind == "payee" and n.via in net.payee_notes %}<br><span class="small">{{ net.payee_notes[n.via] }}</span>{% endif %}{% if n.via_kind == "address" %}<br><span class="small">An address alone never joins incidents</span>{% endif %}</td>
+    <td>{{ when(n.first_at) }}</td>
+    <td class="num">{{ n.payments }}</td>
+    <td>{% if n.disputed %}<span class="label label-bad">⚑ Yes</span>{% else %}No{% endif %}</td>
+    <td>{% if n.incident_id %}<a href="/incidents/{{ n.incident_id }}"><code>{{ n.incident_id }}</code></a>{% else %}<span class="muted">none</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="state">No other customer shares this incident's devices, network addresses or payees in the {{ net.window_days }} days before it.</p>{% endif %}
 </section>
 {% endblock %}
