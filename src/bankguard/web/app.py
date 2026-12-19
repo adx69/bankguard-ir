@@ -4,6 +4,7 @@ import json
 import secrets
 import sqlite3
 from contextlib import closing
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
@@ -22,6 +23,7 @@ from ..core.models import Source
 from ..core.settings import Settings, load_config
 from ..ingest.adapters import BadRecord
 from ..ingest.service import import_lines, parse_line
+from ..investigate import policy as planner
 from ..investigate.engine import Run
 from ..investigate.evidence import BUNDLES
 from ..investigate.runs import list_runs, load_run, start_run
@@ -29,6 +31,7 @@ from ..ml import model as ml
 from ..network import neighbourhood, rings
 from ..playbooks import pack, playbook
 from ..playbooks.policy import load_policy
+from ..ranking import learned
 from .benchmark import load_results
 
 HERE = Path(__file__).parent
@@ -43,6 +46,23 @@ class NoData(Exception):
     """The database has not been created yet."""
 
 
+def feature_label(name: str) -> str:
+    """Readable names for the learned scorecard's features."""
+    kind, _, key = name.partition(":")
+    scoring, rules = load_config("scoring"), load_config("rules")["rules"]
+    if kind == "factor":
+        return f"Score factor: {scoring['factors'][key]['title'].lower()}"
+    if kind == "deduction":
+        return f"Deduction: {scoring['deductions'][key]['title'].lower()}"
+    if kind == "rule":
+        return f"Alert: {rules[key]['title'].lower()}" if key in rules else f"Alert {key}"
+    if kind == "behaviour":
+        return f"Behaviour: {key.replace('_', ' ')}"
+    return {"anomaly:max": "Highest anomaly score", "anomaly:none": "No payment could be scored",
+            "amount:log10": "Amount (log scale)", "alerts:log": "Number of alerts (log scale)",
+            "span:log_hours": "Time span (log hours)", "disputed": "Customer disputed a payment"}.get(name, name)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     token = secrets.token_urlsafe(24)  # per process; forms carry it and posts must return it
@@ -52,7 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     env = templates.env
     env.globals.update(money=money.show, when=timeutil.show, version=__version__, token=token,
                        bundles=BUNDLES, actions=cases.ACTIONS, outcomes=cases.OUTCOMES,
-                       outcome_title=playbook.outcome_title, rules=load_config("rules")["rules"],
+                       outcome_title=playbook.outcome_title, rules=load_config("rules")["rules"], feature_label=feature_label,
                        slot_need={(h, slot["id"]): slot["need"] for h, spec in load_config("contracts")["hypotheses"].items()
                                   for slot in spec["slots"]})
     env.filters["pretty"] = lambda raw: json.dumps(json.loads(raw), indent=2, ensure_ascii=False)
@@ -104,16 +124,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             floor = max(0.0, min(100.0, float(min_score or 0)))
         except ValueError:
             floor = 0.0
+        card, card_problem = learned.load()
+        sorts = [*cases.SORTS, *(["learned"] if card else [])]
         f = cases.QueueFilter(disputed=disputed == "1", rule=rule or None, min_score=floor,
-                              sort=sort if sort in cases.SORTS else "score")
+                              sort=sort if sort in sorts else "score")
         with closing(conn()) as c:
-            rows = cases.queue(c, f)
+            if f.sort == "learned":  # a second opinion: every matching incident is scored, then cut to the limit
+                every = cases.queue(c, replace(f, limit=10**6))
+                risk = {r["incident_id"]: card.score(r).risk for r in every}
+                rows = sorted(every, key=lambda r: (-risk[r["incident_id"]], r["incident_id"]))[:f.limit]
+            else:
+                rows = cases.queue(c, f)
+                risk = {r["incident_id"]: card.score(r).risk for r in rows} if card else {}
             counts = pipeline.stage_counts(c)
-            ctx = {"rows": rows, "counts": counts, "filter": f, "rule_choices": cases.rule_ids(c),
+            ctx = {"rows": rows, "counts": counts, "filter": f, "rule_choices": cases.rule_ids(c), "risk": risk,
+                   "card_problem": card_problem,
                    "as_of": db.get_meta(c, "as_of"), "model_status": db.get_meta(c, "model_status"),
                    "runs": dict(c.execute("SELECT incident_id, COUNT(*) FROM runs GROUP BY incident_id").fetchall())}
         sort_links = {k: "/?" + urlencode({"disputed": disputed, "rule": rule, "min_score": min_score, "sort": k})
-                      for k in cases.SORTS}
+                      for k in sorts}
         return page(request, "queue.html", title="Incident queue", sort_links=sort_links, **ctx)
 
     # --- workspace --------------------------------------------------------------------------------------------
@@ -126,12 +155,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raw = {r.event.event_id: cases.raw_record(c, r.event) for r in incident.timeline}
             decided = cases.decisions(c, incident_id)
             net = neighbourhood.neighbourhood(c, incident.entities, incident.row["first_at"])
+        card, card_problem = learned.load()
+        tree, tree_problem = planner.load()
         book = playbook.build(current) if current else None
         replay_ids = {e.event_id for e in current.replay_events} if current else set()
         gaps = sorted((f for f in incident.score["factors"] if f["max"] - f["points"] >= 0.5),
                       key=lambda f: f["points"] - f["max"])  # largest gap first, as Score.why_not_higher
         return page(request, "workspace.html", title=incident.row["title"], i=incident, runs=runs, run=current, gaps=gaps,
                     raw=raw, decisions=decided, book=book, error=error, notice=notice, replay_ids=replay_ids, net=net,
+                    opinion=card.score(incident.row) if card else None, card=card, card_problem=card_problem,
+                    tree_ready=tree is not None, tree_problem=tree_problem,
                     findings_by_id={f.finding_id: f for f in current.findings} if current else {},
                     agent_ready=bool(settings.ollama_model), agent_model=settings.ollama_model)
 
@@ -139,10 +172,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def investigate(incident_id: str, token: str = Form(""), mode: str = Form("deterministic"),
                     replay: str = Form(""), parent: str = Form("")):
         check_token(token)
-        if mode not in ("deterministic", "local_agent") or (replay and replay not in REPLAYS):
+        if mode not in ("deterministic", "local_agent", "learned_tree") or (replay and replay not in REPLAYS):
             raise HTTPException(400, "Unknown investigation option")
+        tree, tree_problem = planner.load() if mode == "learned_tree" else (None, None)
+        if mode == "learned_tree" and tree is None:
+            return _back(incident_id, error=tree_problem)
         try:
-            run = start_run(settings, incident_id, mode=mode, overlay=REPLAYS.get(replay), parent=parent or None)
+            run = start_run(settings, incident_id, mode="local_agent" if tree else mode, overlay=REPLAYS.get(replay),
+                            parent=parent or None, model=tree)
         except ValueError as exc:
             return _back(incident_id, error=str(exc))
         except RuntimeError as exc:  # a run that fails its own validation is never shown as findings

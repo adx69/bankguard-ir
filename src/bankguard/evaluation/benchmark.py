@@ -25,10 +25,14 @@ from ..core import db, timeutil
 from ..core.settings import Settings, load_config
 from ..detect.rules import detect
 from ..ingest.service import import_dir
+from ..investigate import policy as planner
 from ..investigate.runs import case_events, recheck, start_run
 from ..ml import model as ml
+from ..ranking import learned
 from ..simulation import generator
 from . import cases as hand
+from . import training
+from .world import build_world
 
 CAVEAT = ("Synthetic data from a simulator written by the same team as the evidence contracts, so agreement is "
           "partly by design. Expected outcomes are fixed before random record loss, so a sensible abstention after "
@@ -102,31 +106,79 @@ def grouping(analysis: pipeline.Analysis, record_of: dict[str, str], activity: d
 
 
 # --- ranking -------------------------------------------------------------------------------------------------------
+def _measure(rows: list[tuple[float, str, int]], capacity: int) -> dict:
+    """rows: (score, incident_id, label). Ties break by incident ID so the order is reproducible."""
+    rows = sorted(rows, key=lambda r: (-r[0], r[1]))
+    y = [r[2] for r in rows]
+    positives = sum(y)
+    top = rows[:capacity]
+    found = sum(r[2] for r in top)
+    return {"incidents": len(rows), "positives": positives,
+            "pr_auc": round(float(average_precision_score(y, [r[0] for r in rows])), 4) if 0 < positives < len(y) else None,
+            "recall_at_capacity": _ratio(found, positives), "precision_at_capacity": _ratio(found, len(top)),
+            "capacity": capacity}
+
+
 def ranking(with_ml: pipeline.Analysis, rules_only: pipeline.Analysis, record_of: dict[str, str],
             activity: dict[str, str], malicious: set[str], test: tuple[str, str], capacity: int) -> dict:
     def label(incident: pipeline.Incident) -> int:
         return int(any(activity.get(record_of.get(e.event_id, "")) in malicious for e in incident.context.events))
 
     def measure(analysis: pipeline.Analysis, only_undisputed: bool) -> dict:
-        rows = [(i.score.total, i.incident_id, label(i)) for i in analysis.incidents
-                if test[0] <= i.context.events[0].occurred_at < test[1]
-                and not (only_undisputed and i.disputed_payments)]
-        rows.sort(key=lambda r: (-r[0], r[1]))
-        y = [r[2] for r in rows]
-        positives = sum(y)
-        top = rows[:capacity]
-        found = sum(r[2] for r in top)
-        return {"incidents": len(rows), "positives": positives,
-                "pr_auc": round(float(average_precision_score(y, [r[0] for r in rows])), 4) if 0 < positives < len(y) else None,
-                "recall_at_capacity": _ratio(found, positives), "precision_at_capacity": _ratio(found, len(top)),
-                "capacity": capacity}
+        return _measure([(i.score.total, i.incident_id, label(i)) for i in analysis.incidents
+                         if test[0] <= i.context.events[0].occurred_at < test[1]
+                         and not (only_undisputed and i.disputed_payments)], capacity)
 
     return {"rules": measure(rules_only, False), "rules_ml": measure(with_ml, False),
             "rules_undisputed": measure(rules_only, True), "rules_ml_undisputed": measure(with_ml, True)}
 
 
+def learned_rankers(db_path: Path, analysis: pipeline.Analysis, label, window: tuple[str, str], capacity: int,
+                    dataset: Path | None) -> dict:
+    """Points score, learned scorecard and a GBDT reference over the same incidents, ranked the same way."""
+    card, card_problem = learned.load()
+    gbdt = training.gbdt_reference(dataset) if dataset else None
+    with closing(db.connect(db_path)) as conn:
+        stored = {r["incident_id"]: r for r in conn.execute("SELECT * FROM incidents")}
+    picked = [(i, stored[i.incident_id]) for i in analysis.incidents
+              if window[0] <= i.context.events[0].occurred_at < window[1]]
+    names = learned.feature_names()
+    scores = {"points": [row["score"] for _, row in picked],
+              "scorecard": [card.score(row).risk for _, row in picked] if card else None,
+              "gbdt": list(gbdt.predict_proba([[learned.features(row)[n] for n in names] for _, row in picked])[:, 1])
+              if gbdt is not None and picked else None}
+    out: dict = {"scorecard_status": card_problem or (f"{card.version}, trained on seeds {card.body['dataset']['seeds'][0]}"
+                                                      f"-{card.body['dataset']['seeds'][-1]}"),
+                 "gbdt_status": f"trained on {dataset.name}" if gbdt is not None else
+                 "Unavailable: no dataset given (bankguard benchmark --dataset <folder>)"}
+    for name, values in scores.items():
+        for undisputed in (False, True):
+            key = f"{name}_undisputed" if undisputed else name
+            out[key] = None if values is None else _measure(
+                [(float(v), i.incident_id, label(i)) for (i, _), v in zip(picked, values, strict=True)
+                 if not (undisputed and i.disputed_payments)], capacity)
+    return out
+
+
+def stress_test(home: Path, cfg: dict, dataset: Path | None, labels: list[str], log=print) -> dict:
+    """An unseen world with stealthier attackers: how much does each model lose?"""
+    w = build_world(home / "stress", cfg["stress_profile"], cfg["stress_seed"])
+    test = w.periods["test"]
+    capacity = cfg["review_capacity_per_day"] * round(timeutil.minutes_between(*test) / 1440)
+    cases = [c for c in w.truth["cases"] if c["split"] == "test"]
+    log(f"Stress test: {cfg['stress_profile']} seed {cfg['stress_seed']}, {len(cases)} cases")
+    tree, _ = planner.load()
+    keep = ("cases", "macro_f1", "accuracy", "abstentions", "support_recall", "tool_calls_mean", "unsupported_claims")
+    det = investigate(w.settings, cases, "deterministic", labels)
+    learned_tree = investigate(w.settings, cases, "local_agent", labels, model=tree) if tree else None
+    return {"profile": cfg["stress_profile"], "seed": cfg["stress_seed"],
+            "ranking": learned_rankers(w.settings.db_path, w.analysis, w.label, test, capacity, dataset),
+            "deterministic": {k: det[k] for k in keep},
+            "learned_tree": {k: learned_tree[k] for k in keep} if learned_tree else None}
+
+
 # --- investigation -------------------------------------------------------------------------------------------------
-def investigate(settings: Settings, truth_cases: list[dict], mode: str, labels: list[str]) -> dict:
+def investigate(settings: Settings, truth_cases: list[dict], mode: str, labels: list[str], model=None) -> dict:
     with closing(db.connect(settings.db_path)) as conn:
         owner = {}
         for row in conn.execute("SELECT incident_id, score_body FROM incidents WHERE disputed=1"):
@@ -144,7 +196,7 @@ def investigate(settings: Settings, truth_cases: list[dict], mode: str, labels: 
             continue
         started = time.perf_counter()
         try:
-            run = start_run(settings, incident, payment=case["payment_ref"], mode=mode)
+            run = start_run(settings, incident, payment=case["payment_ref"], mode=mode, model=model)
         except RuntimeError as exc:  # the run failed its own validation and was not stored
             rows.append({"case": case["case_id"], "scenario": case["scenario"], "expected": case["expected_outcome"],
                          "actual": "run_failed", "mode_actual": None, "findings": 0, "unsupported": 0,
@@ -210,7 +262,8 @@ def summarise(rows: list[dict], labels: list[str]) -> dict:
 
 
 # --- driver --------------------------------------------------------------------------------------------------------
-def run(settings: Settings, out_dir: Path, seed: int | None = None, log=print, profile: str | None = None) -> dict:
+def run(settings: Settings, out_dir: Path, seed: int | None = None, log=print, profile: str | None = None,
+        dataset: Path | None = None, stress: bool = True) -> dict:
     cfg = dict(load_config("evaluation"))
     seed = cfg["seed"] if seed is None else seed
     cfg["profile"] = profile or cfg["profile"]
@@ -252,15 +305,26 @@ def run(settings: Settings, out_dir: Path, seed: int | None = None, log=print, p
 
     group = grouping(with_ml, record_of, activity)
     rank = ranking(with_ml, rules_only, record_of, activity, malicious, test, capacity)
+
+    def label(incident: pipeline.Incident) -> int:
+        return int(any(activity.get(record_of.get(e.event_id, "")) in malicious for e in incident.context.events))
+
+    rank["learned"] = learned_rankers(bench.db_path, with_ml, label, test, capacity, dataset)
     test_cases = [c for c in truth["cases"] if c["split"] == "test"]
     log(f"Investigating {len(test_cases)} held-out cases")
     deterministic = investigate(bench, test_cases, "deterministic", cfg["labels"])
+    tree, tree_problem = planner.load()
+    learned_tree = investigate(bench, test_cases, "local_agent", cfg["labels"], model=tree) if tree else None
+    tree_status = tree_problem or f"{tree.name}, trained on seeds {tree.body['dataset']['seeds'][0]}-{tree.body['dataset']['seeds'][-1]}"
     if settings.ollama_model:
         agent = investigate(bench, test_cases, "local_agent", cfg["labels"])
         agent_status = f"Run with {settings.ollama_model} at {settings.ollama_url}"
     else:
         agent, agent_status = None, "Unavailable: no local model is configured on this machine (BANKGUARD_OLLAMA_MODEL unset)."
     authored = [asdict(r) for r in hand.run_all()]
+    t = time.perf_counter()
+    stressed = stress_test(home, cfg, dataset, cfg["labels"], log) if stress else None
+    timings["stress_test_s"] = round(time.perf_counter() - t, 2)
 
     result = {
         "generated_at": timeutil.now_utc(), "app_version": __version__, "profile": cfg["profile"], "seed": seed,
@@ -273,8 +337,9 @@ def run(settings: Settings, out_dir: Path, seed: int | None = None, log=print, p
         "periods": periods, "split_sizes": dict(Counter(c["split"] for c in truth["cases"])),
         "imports": imported, "stage_counts": counts, "timings": timings,
         "grouping": group, "ranking": rank,
-        "investigation": {"deterministic": deterministic, "local_agent": agent, "local_agent_status": agent_status},
-        "hand_authored": authored,
+        "investigation": {"deterministic": deterministic, "local_agent": agent, "local_agent_status": agent_status,
+                          "learned_tree": learned_tree, "learned_tree_status": tree_status},
+        "hand_authored": authored, "stress_test": stressed,
     }
     result["sections"] = sections(result)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -290,7 +355,16 @@ def sections(r: dict) -> list[dict]:
     agent_val = (lambda k: a[k]) if a else (lambda k: None)  # noqa: E731
     cap = rk["rules"]["capacity"]
     true_agent = a["modes"].get("local_agent", 0) if a else None
-    return [
+    lr = rk.get("learned", {})
+    t = r["investigation"].get("learned_tree")
+
+    def lv(name: str, key: str) -> object:
+        return (lr.get(name) or {}).get(key)
+
+    def tv(key: str) -> object:
+        return t[key] if t else None
+
+    out = [
         {"title": "Grouping", "columns": ["Value"],
          "note": "Two alerts belong together when their trigger records come from one simulated activity. Pairs are "
                  "counted over all alerts in the profile.",
@@ -301,32 +375,37 @@ def sections(r: dict) -> list[dict]:
              {"metric": "Incidents mixing customers", "values": [g["incidents_mixing_customers"]], "note": "a false merge across people"},
              {"metric": "Compression (alerts per incident)", "values": [g["compression_alerts_per_incident"]], "note": f"{g['alerts']} alerts, {g['unique_alerts']} unique, {g['incidents']} incidents"},
          ]},
-        {"title": "Ranking: rules alone vs rules plus Isolation Forest", "columns": ["Rules", "Rules + ML"],
+        {"title": "Ranking: rules, rules plus Isolation Forest, and learned models",
+         "columns": ["Rules", "Rules + ML", "Learned scorecard", "GBDT reference"],
          "note": f"Incidents that start in the test period. Positive: the incident holds a record from a malicious "
-                 f"activity. Review capacity {cap} incidents ({load_config('evaluation')['review_capacity_per_day']} per test day).",
+                 f"activity. Review capacity {cap} incidents ({load_config('evaluation')['review_capacity_per_day']} per test day). "
+                 f"Learned scorecard: {lr.get('scorecard_status', 'not run')}. GBDT reference (never shipped): "
+                 f"{lr.get('gbdt_status', 'not run')}. The learned models were trained on other seeds with labels; the "
+                 "points score was not, so the gap mostly shows how learnable this simulator is.",
          "rows": [
-             {"metric": "PR-AUC, all incidents", "values": [rk["rules"]["pr_auc"], rk["rules_ml"]["pr_auc"]], "note": f"{rk['rules']['positives']} positives of {rk['rules']['incidents']}"},
-             {"metric": "Recall at capacity", "values": [rk["rules"]["recall_at_capacity"], rk["rules_ml"]["recall_at_capacity"]], "note": f"top {cap}"},
-             {"metric": "Precision at capacity", "values": [rk["rules"]["precision_at_capacity"], rk["rules_ml"]["precision_at_capacity"]], "note": f"top {cap}"},
-             {"metric": "PR-AUC, undisputed incidents only", "values": [rk["rules_undisputed"]["pr_auc"], rk["rules_ml_undisputed"]["pr_auc"]], "note": f"{rk['rules_undisputed']['positives']} positives of {rk['rules_undisputed']['incidents']}: silent takeovers among look-alikes"},
-             {"metric": "Recall at capacity, undisputed only", "values": [rk["rules_undisputed"]["recall_at_capacity"], rk["rules_ml_undisputed"]["recall_at_capacity"]], "note": f"top {cap}"},
+             {"metric": "PR-AUC, all incidents", "values": [rk["rules"]["pr_auc"], rk["rules_ml"]["pr_auc"], lv("scorecard", "pr_auc"), lv("gbdt", "pr_auc")], "note": f"{rk['rules']['positives']} positives of {rk['rules']['incidents']}"},
+             {"metric": "Recall at capacity", "values": [rk["rules"]["recall_at_capacity"], rk["rules_ml"]["recall_at_capacity"], lv("scorecard", "recall_at_capacity"), lv("gbdt", "recall_at_capacity")], "note": f"top {cap}"},
+             {"metric": "Precision at capacity", "values": [rk["rules"]["precision_at_capacity"], rk["rules_ml"]["precision_at_capacity"], lv("scorecard", "precision_at_capacity"), lv("gbdt", "precision_at_capacity")], "note": f"top {cap}"},
+             {"metric": "PR-AUC, undisputed incidents only", "values": [rk["rules_undisputed"]["pr_auc"], rk["rules_ml_undisputed"]["pr_auc"], lv("scorecard_undisputed", "pr_auc"), lv("gbdt_undisputed", "pr_auc")], "note": f"{rk['rules_undisputed']['positives']} positives of {rk['rules_undisputed']['incidents']}: silent takeovers among look-alikes"},
+             {"metric": "Recall at capacity, undisputed only", "values": [rk["rules_undisputed"]["recall_at_capacity"], rk["rules_ml_undisputed"]["recall_at_capacity"], lv("scorecard_undisputed", "recall_at_capacity"), lv("gbdt_undisputed", "recall_at_capacity")], "note": f"top {cap}"},
          ]},
-        {"title": "Investigation of held-out disputed cases", "columns": ["Deterministic", "Local agent"],
-         "note": f"Same inputs, contracts and budgets. Local agent: {r['investigation']['local_agent_status']} "
-                 "Fallback runs are counted apart from true agent runs.",
+        {"title": "Investigation of held-out disputed cases", "columns": ["Deterministic", "Learned tree", "Local agent"],
+         "note": f"Same inputs, contracts and budgets. Learned tree: {r['investigation'].get('learned_tree_status', 'not run')}; "
+                 f"it only picks checks, and its conclusion is read off the contract. Local agent: "
+                 f"{r['investigation']['local_agent_status']} Fallback runs are counted apart from true agent runs.",
          "rows": [
-             {"metric": "Cases", "values": [d["cases"], agent_val("cases")], "note": f"{d['no_incident_found']} with no disputed incident found; {d['runs_failed']} runs failed validation"},
-             {"metric": "Macro F1 (4 outcomes)", "values": [d["macro_f1"], agent_val("macro_f1")], "note": "unauthorized, device change, processing error, inconclusive"},
-             {"metric": "Accuracy", "values": [d["accuracy"], agent_val("accuracy")], "note": "share of cases"},
-             {"metric": "Unsupported claims", "values": [d["unsupported_claims"], agent_val("unsupported_claims")], "note": f"of {d['findings']} findings"},
-             {"metric": "Citation validity", "values": [d["citation_validity"], agent_val("citation_validity")], "note": "findings whose every citation was returned by the run's own queries"},
-             {"metric": "Supporting-record recall", "values": [d["support_recall"], agent_val("support_recall")], "note": "records the simulator marks as supporting that the findings cite"},
-             {"metric": "Abstentions (inconclusive)", "values": [d["abstentions"], agent_val("abstentions")], "note": f"{d['abstentions_where_decisive_expected']} where a decisive outcome was expected"},
-             {"metric": "Tool calls, mean / max", "values": [f"{d['tool_calls_mean']} / {d['tool_calls_max']}", f"{a['tool_calls_mean']} / {a['tool_calls_max']}" if a else None], "note": "limit 10"},
-             {"metric": "True agent runs", "values": ["not applicable", true_agent], "note": "runs where the local model chose every check"},
-             {"metric": "Fallback rate", "values": ["not applicable", agent_val("fallback_rate")], "note": "runs that fell back to deterministic checks"},
-             {"metric": "Latency p50 (ms)", "values": [d["latency_ms_p50"], agent_val("latency_ms_p50")], "note": "wall clock per run, including storing it"},
-             {"metric": "Latency p95 (ms)", "values": [d["latency_ms_p95"], agent_val("latency_ms_p95")], "note": "limit 30 000"},
+             {"metric": "Cases", "values": [d["cases"], tv("cases"), agent_val("cases")], "note": f"{d['no_incident_found']} with no disputed incident found; {d['runs_failed']} runs failed validation"},
+             {"metric": "Macro F1 (4 outcomes)", "values": [d["macro_f1"], tv("macro_f1"), agent_val("macro_f1")], "note": "unauthorized, device change, processing error, inconclusive"},
+             {"metric": "Accuracy", "values": [d["accuracy"], tv("accuracy"), agent_val("accuracy")], "note": "share of cases"},
+             {"metric": "Unsupported claims", "values": [d["unsupported_claims"], tv("unsupported_claims"), agent_val("unsupported_claims")], "note": f"of {d['findings']} findings"},
+             {"metric": "Citation validity", "values": [d["citation_validity"], tv("citation_validity"), agent_val("citation_validity")], "note": "findings whose every citation was returned by the run's own queries"},
+             {"metric": "Supporting-record recall", "values": [d["support_recall"], tv("support_recall"), agent_val("support_recall")], "note": "records the simulator marks as supporting that the findings cite"},
+             {"metric": "Abstentions (inconclusive)", "values": [d["abstentions"], tv("abstentions"), agent_val("abstentions")], "note": f"{d['abstentions_where_decisive_expected']} where a decisive outcome was expected"},
+             {"metric": "Tool calls, mean / max", "values": [f"{d['tool_calls_mean']} / {d['tool_calls_max']}", f"{t['tool_calls_mean']} / {t['tool_calls_max']}" if t else None, f"{a['tool_calls_mean']} / {a['tool_calls_max']}" if a else None], "note": "limit 10"},
+             {"metric": "True agent runs", "values": ["not applicable", t["modes"].get("local_agent", 0) if t else None, true_agent], "note": "runs where the local model chose every check"},
+             {"metric": "Fallback rate", "values": ["not applicable", tv("fallback_rate"), agent_val("fallback_rate")], "note": "runs that fell back to deterministic checks"},
+             {"metric": "Latency p50 (ms)", "values": [d["latency_ms_p50"], tv("latency_ms_p50"), agent_val("latency_ms_p50")], "note": "wall clock per run, including storing it"},
+             {"metric": "Latency p95 (ms)", "values": [d["latency_ms_p95"], tv("latency_ms_p95"), agent_val("latency_ms_p95")], "note": "limit 30 000"},
          ]},
         {"title": "Deterministic outcomes by scenario", "columns": ["Cases", "Correct"],
          "note": "Scenario names come from the simulator's truth file and are never shown to the application.",
@@ -340,6 +419,31 @@ def sections(r: dict) -> list[dict]:
                    "note": ("correct" if c["correct"] else "MISS") + (f"; known limitation: {c['known_limitation']}" if c["known_limitation"] else "")
                    + f"; cites {c['support_cited']} of {c['support_expected']} expected records"} for c in authored]},
     ]
+    st = r.get("stress_test")
+    if st:
+        sr, sd, stt = st["ranking"], st["deterministic"], st["learned_tree"]
+
+        def sv(name: str, key: str) -> object:
+            return (sr.get(name) or {}).get(key)
+
+        out += [
+            {"title": "Stress test: ranking when attackers look like the customer",
+             "columns": ["Points score", "Learned scorecard", "GBDT reference"],
+             "note": f"Profile `{st['profile']}`, seed {st['seed']}: an unseen world where attackers mostly use the customer's own "
+                     "address, rarely fail logins, act in daytime and send usual amounts. No model was trained on it.",
+             "rows": [
+                 {"metric": "PR-AUC, all incidents", "values": [sv("points", "pr_auc"), sv("scorecard", "pr_auc"), sv("gbdt", "pr_auc")], "note": f"{(sr.get('points') or {}).get('positives')} positives of {(sr.get('points') or {}).get('incidents')}"},
+                 {"metric": "Recall at capacity", "values": [sv("points", "recall_at_capacity"), sv("scorecard", "recall_at_capacity"), sv("gbdt", "recall_at_capacity")], "note": f"top {(sr.get('points') or {}).get('capacity')}"},
+                 {"metric": "PR-AUC, undisputed incidents only", "values": [sv("points_undisputed", "pr_auc"), sv("scorecard_undisputed", "pr_auc"), sv("gbdt_undisputed", "pr_auc")], "note": "silent takeovers among look-alikes"},
+             ]},
+            {"title": "Stress test: investigation when attackers look like the customer", "columns": ["Deterministic", "Learned tree"],
+             "note": "Same contracts and budgets on the stress world's held-out disputed cases.",
+             "rows": [{"metric": label, "values": [sd[key], stt[key] if stt else None], "note": note} for label, key, note in (
+                 ("Macro F1 (4 outcomes)", "macro_f1", ""), ("Accuracy", "accuracy", ""), ("Abstentions", "abstentions", ""),
+                 ("Supporting-record recall", "support_recall", ""), ("Tool calls, mean", "tool_calls_mean", "limit 10"),
+                 ("Unsupported claims", "unsupported_claims", "must stay 0"))]},
+        ]
+    return out
 
 
 def markdown(r: dict) -> str:
@@ -381,6 +485,14 @@ def readme_block(r: dict) -> str:
         ("Abstentions", f(d["abstentions"]), f"{d['abstentions_where_decisive_expected']} where a decisive outcome was expected (see failure analysis)"),
         ("Ranking PR-AUC, rules → rules + Isolation Forest", f"{f(rk['rules']['pr_auc'])} → {f(rk['rules_ml']['pr_auc'])}", f"{rk['rules']['incidents']} test-period incidents, {rk['rules']['positives']} positive"),
         ("Recall at review capacity, rules → rules + ML", f"{f(rk['rules']['recall_at_capacity'])} → {f(rk['rules_ml']['recall_at_capacity'])}", f"top {rk['rules']['capacity']} incidents"),
+        ("Ranking PR-AUC, learned scorecard", f((rk.get("learned", {}).get("scorecard") or {}).get("pr_auc")),
+         "logistic model trained with labels on 8 other seeds; mostly shows how learnable the simulator is"),
+        ("Stress test PR-AUC, points → scorecard", "unavailable" if not r.get("stress_test") else
+         f"{f(r['stress_test']['ranking']['points']['pr_auc'])} → {f((r['stress_test']['ranking'].get('scorecard') or {}).get('pr_auc'))}",
+         "unseen world where attackers look like the customer"),
+        ("Check-picker macro F1, fixed order → learned tree", "unavailable" if not r["investigation"].get("learned_tree") else
+         f"{f(d['macro_f1'])} → {f(r['investigation']['learned_tree']['macro_f1'])}",
+         "the tree only picks which checks to open; contracts decide"),
         ("Grouping pairwise precision / recall", f"{f(g['pairwise_precision'])} / {f(g['pairwise_recall'])}", f"{g['incidents_mixing_customers']} incidents mix customers"),
         ("Latency p50 / p95", "unavailable" if d["latency_ms_p50"] is None else
          f"{d['latency_ms_p50']:.0f} ms / {d['latency_ms_p95']:.0f} ms", "per investigation on CPU, limit 30 s"),

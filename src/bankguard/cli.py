@@ -67,7 +67,14 @@ def cmd_incidents(args: argparse.Namespace, settings: Settings) -> None:
 
 
 def cmd_investigate(args: argparse.Namespace, settings: Settings) -> None:
-    run = start_run(settings, args.incident, mode="local_agent" if args.agent else "deterministic",
+    tree = None
+    if args.learned:
+        from .investigate import policy
+
+        tree, problem = policy.load()
+        if tree is None:
+            raise LookupError(problem)
+    run = start_run(settings, args.incident, mode="local_agent" if args.agent or tree else "deterministic", model=tree,
                     overlay=args.replay_confirmation)
     if args.json:
         print(run.model_dump_json(indent=2))
@@ -138,7 +145,10 @@ def cmd_benchmark(args: argparse.Namespace, settings: Settings) -> None:
               else "No README.md with results markers here")
         return
     print(f"Benchmark data goes to {settings.home / 'benchmark'}; your demo data is not touched.")
-    result = benchmark.run(settings, out, seed=args.seed)
+    dataset = args.dataset or next(iter(sorted((settings.home / "datasets").glob("*/manifest.json"),
+                                                key=lambda p: p.stat().st_mtime, reverse=True)), None)
+    dataset = dataset.parent if dataset and dataset.name == "manifest.json" else dataset
+    result = benchmark.run(settings, out, seed=args.seed, dataset=dataset, stress=not args.no_stress)
     if benchmark.sync_readme(Path("README.md"), result):
         print("README results block updated from the new results")
     for section in result["sections"][:3]:
@@ -147,6 +157,54 @@ def cmd_benchmark(args: argparse.Namespace, settings: Settings) -> None:
             shown = ["unavailable" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v)) for v in row["values"]]
             print(f"  {row['metric']:45} {'  '.join(f'{x:>12}' for x in shown)}")
     print(f"\nWrote {out / 'benchmark.json'} and {out / 'benchmark.md'}")
+
+
+def cmd_dataset(args: argparse.Namespace, settings: Settings) -> None:
+    from .evaluation import datasets
+
+    seeds = datasets.parse_seeds(args.seeds)
+    out = args.out or settings.home / "datasets" / f"{datasets.DATASET_VERSION}-{args.profile}-{seeds[0]}-{seeds[-1]}"
+    print(f"Building {len(seeds)} worlds ({args.profile}) with {args.workers} worker(s) into {out}")
+    manifest = datasets.build(out, seeds, args.profile, args.workers)
+    c = manifest["counts"]
+    print(f"{c['incidents']} incidents ({c['positive_incidents']} positive), {c['cases']} cases, "
+          f"{c['planner_examples']} planner examples. Fixed order correct on {c['deterministic_correct']}, "
+          f"oracle on {c['oracle_hits']}.\nWrote {out / 'manifest.json'}")
+
+
+def _latest_dataset(settings: Settings, given: Path | None) -> Path:
+    if given:
+        return given
+    found = sorted((settings.home / "datasets").glob("*/manifest.json"), key=lambda p: p.stat().st_mtime)
+    if not found:
+        raise LookupError("No dataset found. Build one with `bankguard dataset`")
+    return found[-1].parent
+
+
+def cmd_train_ranker(args: argparse.Namespace, settings: Settings) -> None:
+    from .evaluation import training
+    from .ranking import learned
+
+    folder = _latest_dataset(settings, args.dataset)
+    body, cv = training.train_ranker(folder)
+    training.write_json(args.out or learned.MODEL_PATH, body)
+    print(f"Trained on {folder.name}: {body['dataset']['rows']} incidents, C={cv['chosen_c']}")
+    for key in ("points_score", "logistic", "gbdt_reference"):
+        print(f"  PR-AUC {key:15} {cv[key]['mean']:.4f} ± {cv[key]['sd']:.4f}")
+    print(f"Wrote {args.out or learned.MODEL_PATH}")
+
+
+def cmd_train_planner(args: argparse.Namespace, settings: Settings) -> None:
+    from .evaluation import training
+    from .investigate import policy
+
+    folder = _latest_dataset(settings, args.dataset)
+    body, cv = training.train_planner(folder)
+    training.write_json(args.out or policy.MODEL_PATH, body)
+    print(f"Trained on {folder.name}: {cv['examples']} choices, {cv['leaves']} leaves, depth {cv['depth']}")
+    print(f"  matches the oracle: tree {cv['tree']['mean']:.3f} ± {cv['tree']['sd']:.3f}, "
+          f"fixed order {cv['fixed_order']['mean']:.3f} ± {cv['fixed_order']['sd']:.3f}")
+    print(f"Wrote {args.out or policy.MODEL_PATH}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -169,6 +227,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("investigate", help="run a bounded investigation on a disputed incident")
     p.add_argument("incident")
     p.add_argument("--agent", action="store_true", help="let a configured local model choose the checks")
+    p.add_argument("--learned", action="store_true", help="let the learned check-picker (decision tree) choose")
     p.add_argument("--replay-confirmation", choices=["approved", "denied", "removed"],
                    help="replay with the customer confirmation changed for this run only")
     p.add_argument("--json", action="store_true")
@@ -185,12 +244,26 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--seed", type=int, help="default from config/evaluation.toml")
     p.add_argument("--out", type=Path, help="default benchmarks/results, or BANKGUARD_RESULTS")
     p.add_argument("--readme-only", action="store_true", help="refresh README's results block from the saved file")
+    p.add_argument("--dataset", type=Path, help="training dataset for the GBDT reference (default: newest, if any)")
+    p.add_argument("--no-stress", action="store_true", help="skip the stealthy-attacker stress test")
     p.set_defaults(func=cmd_benchmark)
+    p = sub.add_parser("dataset", help="build training data from labelled worlds whose seeds differ from the benchmark")
+    p.add_argument("--seeds", default="1001-1008", help="e.g. 1001-1008 or 1001,1005 (never the benchmark seed)")
+    p.add_argument("--profile", choices=sorted(generator.PROFILES), default="benchmark")
+    p.add_argument("--workers", type=int, default=2, help="worlds built at once; each needs about 750 MB")
+    p.add_argument("--out", type=Path, help="default <home>/datasets/<version>-<profile>-<seeds>")
+    p.set_defaults(func=cmd_dataset)
+    for name, func, about in (("train-ranker", cmd_train_ranker, "fit the learned scorecard from a dataset"),
+                              ("train-planner", cmd_train_planner, "fit the learned check-picker from a dataset")):
+        p = sub.add_parser(name, help=about)
+        p.add_argument("--dataset", type=Path, help="default: the newest folder under <home>/datasets")
+        p.add_argument("--out", type=Path, help="default: the versioned file under src/bankguard/config/models")
+        p.set_defaults(func=func)
     args = parser.parse_args(argv)
     settings = Settings(home=args.home) if args.home else Settings()
     try:
         args.func(args, settings)
-    except (LookupError, ValueError, ml.ModelUnavailable) as exc:
+    except (LookupError, ValueError, FileExistsError, ml.ModelUnavailable) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
 

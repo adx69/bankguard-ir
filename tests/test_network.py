@@ -34,6 +34,14 @@ def test_fan_in_fires_on_a_new_payee_others_just_started_paying_and_cites_only_t
     assert {e.user_id for e in incident.context.events} == {"U1"}  # a shared payee never mixes customers
 
 
+def test_two_customers_paying_one_new_payee_in_the_same_hour_stay_apart():
+    others = [pay("U2", -3 * DAY, "PY-mule", "P-U2"), pay("U3", -1 * DAY, "PY-mule", "P-U3")]
+    events = world(*others) + habit("U5") + [pay("U5", 10, "PY-mule", "P-U5", device="D-new5")]
+    assert {a.user_id for a in fan_in(events)} == {"U1", "U5"}
+    for incident in analyse(events, None).incidents:
+        assert len({e.user_id for e in incident.context.events}) == 1
+
+
 def test_fan_in_ignores_a_payee_the_bank_has_seen_since_its_first_days():
     events = world(pay("U4", -19 * DAY, "PY-mule", "P-U4"), pay("U2", -3 * DAY, "PY-mule", "P-U2"),
                    pay("U3", -1 * DAY, "PY-mule", "P-U3"))

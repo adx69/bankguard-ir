@@ -201,3 +201,21 @@ def test_empty_state_before_seeding(tmp_path):
     html = c.get("/").text
     assert "No data yet" in html and "bankguard seed" in html
     assert "No data yet" in c.get("/network").text
+
+
+def test_learned_risk_is_a_labelled_second_opinion(client, hero):
+    queue = client.get("/").text
+    assert "Learned risk" in queue and "not a real fraud probability" in queue
+    learned_rows = re.findall(r"/incidents/(inc_[0-9a-f]+)", client.get("/?sort=learned").text)
+    assert learned_rows and hero in learned_rows[:5]
+    page = client.get(f"/incidents/{hero}").text
+    assert "Learned second opinion" in page and "changes neither the score above nor any outcome" in page
+    assert "Largest contributions" in page
+
+
+def test_learned_check_picker_runs_under_the_same_contracts(client, hero):
+    t = token(client.get(f"/incidents/{hero}").text)
+    done = client.post(f"/incidents/{hero}/runs", data={"token": t, "mode": "learned_tree"}, follow_redirects=True)
+    assert "Learned check-picker chose checks" in done.text
+    assert "Evidence supports: possible unauthorized use" in done.text
+    assert client.post(f"/incidents/{hero}/runs", data={"token": t, "mode": "anything"}).status_code == 400

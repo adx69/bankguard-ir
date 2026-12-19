@@ -6,6 +6,7 @@
 {%- endmacro %}
 {% macro mode_label(r) -%}
 {%- if r.mode_actual == "fallback" -%}<span class="label label-warn">Fallback to deterministic</span>
+{%- elif r.mode_actual == "local_agent" and r.model_name and "learned decision tree" in r.model_name -%}<span class="label">Learned check-picker chose checks</span>
 {%- elif r.mode_actual == "local_agent" -%}<span class="label">Local model chose checks</span>
 {%- else -%}<span class="label">Deterministic</span>{%- endif -%}
 {%- endmacro %}
@@ -36,6 +37,8 @@
   <fieldset>
     <legend>Start a new run (earlier runs are kept)</legend>
     <label><input type="radio" name="mode" value="deterministic" checked> Deterministic checks</label>
+    <label><input type="radio" name="mode" value="learned_tree"{% if not tree_ready %} disabled{% endif %}> Learned check-picker
+      <span class="muted">{% if tree_ready %}(decision tree trained offline on synthetic worlds; it picks checks, the contracts decide){% else %}(unavailable: {{ tree_problem }}){% endif %}</span></label>
     <label><input type="radio" name="mode" value="local_agent"> Local model chooses checks
       {% if agent_ready %}<span class="muted">({{ agent_model }} on loopback)</span>{% else %}<span class="muted">(no model configured, so this run will fall back and say so)</span>{% endif %}</label>
     <label>Customer confirmation
@@ -194,6 +197,18 @@
     <td>{{ sc.factors|map(attribute="points")|map("round", 1)|join(" + ") }}{% for d in sc.deductions %} − {{ d.points }}{% endfor %}, kept within 0–100</td></tr></tfoot>
 </table>
 {% for n in sc.notes %}<p class="state">{{ n }}</p>{% endfor %}
+<h3>Learned second opinion</h3>
+{% if opinion %}
+<p>Learned risk <strong>{{ "%.0f"|format(100 * opinion.risk) }}%</strong> from <code>{{ card.version }}</code>, a logistic scorecard trained on
+{{ card.body.dataset.rows }} incidents from synthetic worlds (seeds {{ card.body.dataset.seeds[0] }}–{{ card.body.dataset.seeds[-1] }}) that the benchmark never uses.
+It is not a real fraud probability, and it changes neither the score above nor any outcome.</p>
+<table class="grid small">
+  <caption>Largest contributions, in log-odds against an average training incident</caption>
+  <thead><tr><th scope="col">Feature</th><th scope="col" class="num">Value</th><th scope="col" class="num">Contribution</th></tr></thead>
+  <tbody>{% for p in opinion.contributions[:6] %}<tr><td>{{ feature_label(p.feature) }}</td><td class="num">{{ "%.2f"|format(p.value) }}</td>
+    <td class="num">{{ "%+.2f"|format(p.logit) }} {{ "▲ raises" if p.logit > 0 else "▼ lowers" }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="state">Learned second opinion unavailable: {{ card_problem }}</p>{% endif %}
 <h3>Why not higher?</h3>
 <ul>
 {% for f in gaps %}

@@ -1,0 +1,85 @@
+# Training the learned models
+
+Two models learn from labelled synthetic worlds. Neither one is used to decide anything.
+
+| Model | What it does | Where it trains | File |
+|---|---|---|---|
+| Learned scorecard | Gives a second-opinion risk for each incident, with per-feature contributions | CPU, seconds | `src/bankguard/config/models/ranker.json` |
+| Learned check-picker (tree) | Chooses which checks to open; the contracts still decide the outcome | CPU, seconds | `src/bankguard/config/models/planner-tree.json` |
+| Fine-tuned small LLM (optional) | Plays the same role as the tree, through the local-model adapter | Colab GPU, 20–40 min | Drive `50_models/finetuned/<run>/` |
+
+Both JSON files record the versions they were trained for: rules, scoring, contracts and generator. When a
+version changes, the app stops using the file and says why. Retrain the file; never edit it by hand.
+
+## 1. Build a dataset on the CPU
+
+```bash
+uv run bankguard dataset --seeds 1001-1008 --workers 2     # about 13 min on 4 shared CPUs, peak ~1.5 GB
+```
+
+Each seed is a separate simulated bank, built with the `benchmark` profile. The benchmark seed and the stress
+seed in `config/evaluation.toml` are refused, so the training data never contains a test case. Output goes to
+`var/datasets/<dataset>-<profile>-<seeds>/`:
+
+- `incidents.csv`: one row per validation or test incident, with its label and the scorecard features.
+- `planner.jsonl`: oracle decisions. For each disputed case every short check sequence is tried, and the
+  one that reaches the expected outcome while citing the most supporting records is kept. Ties go to the
+  fixed order. Each decision is stored as the system prompt and payload the app sends, plus the reply.
+- `cases.jsonl` and `manifest.json`: per-case metadata, versions and SHA-256 checksums.
+
+## 2. Train on the CPU
+
+```bash
+uv run bankguard train-ranker      # logistic scorecard; reports PR-AUC by world-held-out folds
+uv run bankguard train-planner     # decision tree, depth 8; reports agreement with the oracle
+```
+
+Every cross-validation fold holds out whole seeds. The GBDT that the benchmark reports is a reference only:
+it is fitted at benchmark time from the same dataset and is never shipped.
+
+## 3. Optional: fine-tune a small model on Colab
+
+The Drive remote is configured in rclone. Change it with `BANKGUARD_DRIVE_REMOTE`.
+
+```bash
+training/drive.sh tree                 # Projects/BankGuard-IR/{00_admin,…,90_archive}, safe to repeat
+training/drive.sh push-data            # newest dataset → 20_data/synthetic/
+training/drive.sh push-code            # git archive HEAD → 10_code/, notebook → 30_notebooks/
+```
+
+1. Open `30_notebooks/colab_planner_lora.ipynb` in Colab.
+2. Choose a T4 GPU runtime, then run all cells.
+3. The notebook saves a checkpoint to `40_experiments/<run>/` every 100 steps. If Colab disconnects, run
+   it again and training resumes from the last checkpoint.
+
+Outputs:
+
+- `60_results/<run>/choice_eval.json`: valid-reply and oracle-agreement rates on held-out seeds, beside the
+  fixed order's rate.
+- `50_models/finetuned/<run>/`: `model.gguf` (q8_0), `Modelfile` and `card.json`.
+- `60_results/<run>/benchmark/`: only if you run the optional last section. That is a full benchmark with
+  the model on the GPU; keep it apart from the CPU results in the repository.
+
+## 4. Check the fine-tuned model's speed on this CPU
+
+The app's 30-second budget covers a whole run, including three model calls. Measure on the real machine
+before you enable the model:
+
+```bash
+training/drive.sh pull-model <run>
+docker run -d --rm --name bankguard-ollama-test -p 127.0.0.1:11434:11434 \
+  -v "$PWD/var/models/<run>:/models:ro" ollama/ollama
+docker exec bankguard-ollama-test sh -c 'cd /models && ollama create bankguard-planner -f Modelfile'
+BANKGUARD_OLLAMA_MODEL=bankguard-planner uv run bankguard investigate <inc_id> --agent --json | jq '.mode_actual, .mode_reason, .trace[-1].at_ms'
+docker stop bankguard-ollama-test      # test only: nothing stays running
+```
+
+If runs fall back because of time, the model is too slow for this CPU. The deterministic and tree modes
+still work, and the benchmark records fallbacks apart from true agent runs.
+
+## What to expect
+
+The fixed check order is already close to the oracle. On the training worlds it reaches the expected outcome
+in 1976 of 2080 cases, while the best possible choice reaches 1986. A check-picker can gain about half a
+percent in accuracy. The larger gains are in citing more supporting records and in opening fewer checks.
+The benchmark reports what it actually finds, including any losses.

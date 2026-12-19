@@ -32,16 +32,18 @@
 </form>
 
 <p class="muted" id="sort-note">Sorted by {{ {"score": "priority score", "time": "most recent first", "amount": "amount"}[filter.sort] }}.
-  Sort by: {% for k, label in [("score", "score"), ("time", "time"), ("amount", "amount")] %}<a href="{{ sort_links[k] }}" {% if filter.sort == k %}aria-current="true"{% endif %}>{{ label }}</a>{{ " · " if not loop.last }}{% endfor %}</p>
+  Sort by: {% for k, label in [("score", "score"), ("time", "time"), ("amount", "amount"), ("learned", "learned risk")] if k in sort_links %}<a href="{{ sort_links[k] }}" {% if filter.sort == k %}aria-current="true"{% endif %}>{{ label }}</a>{{ " · " if not loop.last }}{% endfor %}</p>
+<p class="small muted">{% if risk %}Learned risk is a second opinion from a scorecard trained offline on labelled synthetic worlds. It is not a real fraud probability and never changes the score or an outcome.{% else %}Learned risk unavailable: {{ card_problem }}{% endif %}</p>
 
 {% if rows %}
 <table class="grid">
   <caption>{{ rows|length }} incident{{ "s" if rows|length != 1 }} shown. The score is priority points out of 100, not a probability.</caption>
-  <thead><tr><th scope="col">Score</th><th scope="col">Incident</th><th scope="col">Status</th><th scope="col">Amount</th><th scope="col">First record</th><th scope="col">Alerts</th><th scope="col">Runs</th></tr></thead>
+  <thead><tr><th scope="col">Score</th>{% if risk %}<th scope="col">Learned risk</th>{% endif %}<th scope="col">Incident</th><th scope="col">Status</th><th scope="col">Amount</th><th scope="col">First record</th><th scope="col">Alerts</th><th scope="col">Runs</th></tr></thead>
   <tbody>
   {% for r in rows %}
     <tr>
       <td class="num"><strong>{{ "%.1f"|format(r.score) }}</strong></td>
+      {% if risk %}<td class="num">{{ "%.0f"|format(100 * risk[r.incident_id]) }}%</td>{% endif %}
       <td><a href="/incidents/{{ r.incident_id }}">{{ r.title }}</a><br><code class="small">{{ r.incident_id }}</code></td>
       <td>{% if r.disputed %}<span class="label label-warn">Disputed</span>{% else %}<span class="label">Alert only</span>{% endif %}</td>
       <td class="num">{{ money(r.amount_paise) }}</td>

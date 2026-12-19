@@ -21,6 +21,11 @@ SYSTEM = (
 )
 
 
+def render_payload(payload: dict) -> str:
+    """The exact user message a model receives. Training examples are built with the same function."""
+    return json.dumps(payload, ensure_ascii=True)
+
+
 class AgentFailure(RuntimeError):
     def __init__(self, code: str, message: str):
         super().__init__(message)
@@ -89,7 +94,7 @@ class OllamaModel:
             "model": self.name, "stream": False, "format": schema,
             "options": {"temperature": 0, "seed": 7, "num_predict": 300},
             "messages": [{"role": "system", "content": system},
-                         {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}],
+                         {"role": "user", "content": render_payload(payload)}],
         })
         conn = http.client.HTTPConnection(self.host, self.port, timeout=timeout)
         try:

@@ -57,12 +57,15 @@ class Profile:
     silent_takeovers: tuple[int, int]  # undisputed takeovers in (validation, test)
     lookalikes: tuple[int, int]
     hero: bool = False
+    stealth: bool = False  # stress test: attackers who mostly look like the customer
 
 
 PROFILES = {
     "demo": Profile("demo", 40, 14, 3, 3, 2, 9, (0, 1), (2, 6), hero=True),
     "small": Profile("small", 90, 14, 3, 4, 10, 30, (2, 5), (8, 16)),
     "benchmark": Profile("benchmark", 600, 14, 5, 10, 60, 200, (12, 40), (60, 150)),
+    # Same shape, stealthier attackers: the customer's own address, few failed logins, daytime, usual amounts.
+    "benchmark-stealth": Profile("benchmark-stealth", 600, 14, 5, 10, 60, 200, (12, 40), (60, 150), stealth=True),
 }
 
 
@@ -253,18 +256,19 @@ def takeover(w: World, c: Customer, day: int, act: str, rng: random.Random, conf
              disputed: bool = True, enrolment: str | None = "vary", to_mule: str | None = None) -> tuple[dict, list[str]]:
     """Attacker signs in on a device the customer has not used. `rng` fixes the facts shared by matched pairs."""
     sess, dev = w.ref("SES"), w.ref("DEV")
-    night = rng.random() < 0.55
+    quiet = w.profile.stealth  # same draws either way, so other profiles are unchanged
+    night = rng.random() < (0.2 if quiet else 0.55)
     at = (START + timedelta(days=day, minutes=rng.randint(5, 300))) if night else (
         START + timedelta(days=day, hours=rng.uniform(6, 23.5)))
-    ip = w.new_ip() if rng.random() < 0.85 else rng.choice(c.ips)
-    failures = 0 if rng.random() < 0.45 else rng.randint(2, 7)
+    ip = w.new_ip() if rng.random() < (0.25 if quiet else 0.85) else rng.choice(c.ips)
+    failures = 0 if rng.random() < (0.85 if quiet else 0.45) else rng.randint(2, 7)
     for i in range(failures):
         w.auth(act, at - timedelta(seconds=(failures - i) * 35), c.id, "LOGIN", False, dev=dev, ip=ip)
     support = [w.auth(act, at, c.id, "LOGIN", sess=sess, dev=dev, ip=ip)]
     how = ("sms_otp" if rng.random() < 0.55 else None) if enrolment == "vary" else enrolment
     if how and w.rng.random() >= w.loss:
         w.enrol(act, at + timedelta(seconds=30), c.id, dev, sess, how, ip)
-    scale = rng.uniform(0.8, 2.0) if rng.random() < 0.25 else rng.lognormvariate(1.8, 0.6)
+    scale = rng.uniform(0.8, 2.0) if rng.random() < (0.8 if quiet else 0.25) else rng.lognormvariate(1.8, 0.6)
     payee = w.ref("PYE") if rng.random() < 0.92 else rng.choice(c.payees)
     # A mule payee can give a second, independent sign of unauthorized use (other customers disputed payments
     # to it). Expected outcomes are fixed by scenario, so mules go only where that outcome is already

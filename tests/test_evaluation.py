@@ -6,7 +6,7 @@ from collections import defaultdict
 
 import pytest
 
-from bankguard.core.settings import Settings
+from bankguard.core.settings import Settings, load_config
 from bankguard.evaluation import benchmark
 from bankguard.evaluation.cases import NO_DISPUTE, all_cases, run_all
 
@@ -45,7 +45,8 @@ def test_only_documented_limitations_miss_and_every_run_is_reviewable():
 @pytest.fixture(scope="module")
 def small(tmp_path_factory):
     home, out = tmp_path_factory.mktemp("bench"), tmp_path_factory.mktemp("results")
-    result = benchmark.run(Settings(home=home, ollama_model=None), out, seed=3, log=lambda *_: None, profile="small")
+    result = benchmark.run(Settings(home=home, ollama_model=None), out, seed=3, log=lambda *_: None, profile="small",
+                           stress=False)
     return result, out
 
 
@@ -66,7 +67,25 @@ def test_missing_local_model_is_unavailable_not_zero(small):
     inv = result["investigation"]
     assert inv["local_agent"] is None and inv["local_agent_status"].startswith("Unavailable")
     table = next(s for s in result["sections"] if s["title"].startswith("Investigation"))
-    assert all(row["values"][1] is None for row in table["rows"])
+    assert table["columns"] == ["Deterministic", "Learned tree", "Local agent"]
+    assert all(row["values"][2] is None for row in table["rows"])
+    assert inv["learned_tree"]["cases"] == inv["deterministic"]["cases"]
+    assert inv["learned_tree"]["unsupported_claims"] == 0 and inv["learned_tree"]["tool_calls_max"] <= 10
+
+
+def test_learned_rankers_are_scored_on_the_same_incidents(small):
+    result, _ = small
+    rk = result["ranking"]
+    assert rk["learned"]["points"]["incidents"] == rk["learned"]["scorecard"]["incidents"] == rk["rules_ml"]["incidents"]
+    assert rk["learned"]["gbdt"] is None and rk["learned"]["gbdt_status"].startswith("Unavailable")
+    assert result["stress_test"] is None
+
+
+def test_stress_test_reports_each_model_on_an_unseen_world(tmp_path):
+    cfg = {**load_config("evaluation"), "stress_profile": "small", "stress_seed": 5}
+    out = benchmark.stress_test(tmp_path, cfg, None, cfg["labels"], log=lambda *_: None)
+    assert out["ranking"]["points"]["incidents"] == out["ranking"]["scorecard"]["incidents"] > 0
+    assert out["deterministic"]["unsupported_claims"] == 0 == out["learned_tree"]["unsupported_claims"]
 
 
 def test_benchmark_counts_add_up(small):

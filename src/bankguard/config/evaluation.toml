@@ -1,5 +1,5 @@
 # Benchmark settings. Declared before results were seen. Bump `version` whenever a value changes.
-version = "evaluation-1.0.0"
+version = "evaluation-1.1.0"
 profile = "benchmark"
 seed = 7
 # Incidents one analyst can review per day in the test period. Recall and precision "at capacity" use
@@ -8,3 +8,6 @@ review_capacity_per_day = 10
 # Outcome labels for macro F1. "inconclusive" is a class of its own, not a missing answer.
 labels = ["unauthorized_use", "legitimate_device_change", "processing_error", "inconclusive"]
 latency_percentiles = [50, 95]
+# Stress test: a world the learned models never saw, with stealthier attackers. Not a training seed.
+stress_profile = "benchmark-stealth"
+stress_seed = 8
