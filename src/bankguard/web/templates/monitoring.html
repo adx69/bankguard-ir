@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_charts.html" import chart, drift_label %}
+{% block main %}
+<h1>Model monitoring</h1>
+<p class="summary">Checks whether recent payments still look like the payments the anomaly model learned from, and
+shows each model's card. Drift means the inputs changed. It does not mean the model is wrong, and nothing on this page
+changes a score.</p>
+{% if m.problem and not m.meta %}
+<p class="state">Monitoring unavailable: {{ m.problem }}.</p>
+{% else %}
+<section aria-labelledby="h-inputs">
+<h2 id="h-inputs">Anomaly model inputs</h2>
+<p>Reference: the model's training period, {{ when(m.reference_period[0]) }} to {{ when(m.reference_period[1]) }},
+{{ m.reference_rows }} payments. Recent: the last {{ m.config.recent_days }} days to {{ when(m.recent_period[1]) }},
+{{ m.recent_rows }} payments. Cold-start payments (too little history) are left out of both, as in training.
+{% if m.overlap %}<strong>The two windows overlap</strong>, so shifts are understated.{% endif %}</p>
+{% if m.problem %}<p class="state">{{ m.problem }}.</p>{% else %}
+{{ chart(psi_chart, "psi", "Population stability index by feature",
+         "(PSI over the reference's deciles; dashed lines mark the moderate and major bands)") }}
+<table class="grid">
+  <caption>Feature drift, largest first. A missing value is counted apart and never filled in for this comparison.</caption>
+  <thead><tr><th scope="col">Feature</th><th scope="col" class="num">PSI</th><th scope="col">Status</th><th scope="col" class="num">Mean, reference</th><th scope="col" class="num">Mean, recent</th><th scope="col" class="num">Missing, reference</th><th scope="col" class="num">Missing, recent</th></tr></thead>
+  <tbody>{% for f in m.features %}<tr><th scope="row"><code>{{ f.feature }}</code></th><td class="num">{{ "%.3f"|format(f.psi) if f.psi is not none else "unavailable" }}</td>
+    <td>{{ drift_label(f.band) }}</td><td class="num">{{ "%.3f"|format(f.reference_mean) if f.reference_mean is not none else "unavailable" }}</td>
+    <td class="num">{{ "%.3f"|format(f.recent_mean) if f.recent_mean is not none else "unavailable" }}</td>
+    <td class="num">{{ "%.1f%%"|format(100 * f.reference_missing) }}</td><td class="num">{{ "%.1f%%"|format(100 * f.recent_missing) }}</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+<section aria-labelledby="h-scores">
+<h2 id="h-scores">Anomaly scores</h2>
+<p>Score PSI {{ "%.3f"|format(m.scores.psi) }} {{ drift_label(m.scores.band) }}. Share at or above the threshold
+({{ "%.3f"|format(m.scores.threshold) }}): {{ "%.1f%%"|format(100 * m.scores.reference_flagged) }} in the reference
+period and {{ "%.1f%%"|format(100 * m.scores.recent_flagged) }} recently. The threshold was set to flag
+{{ "%.0f%%"|format(100 * m.meta.alert_budget) }} of validation payments, without labels.</p>
+{{ chart(score_chart, "scores", "Share of payments by anomaly score", "(each bin is labelled by its lower edge; higher is more unusual)") }}
+</section>
+{% endif %}
+{% endif %}
+
+<section aria-labelledby="h-cards">
+<h2 id="h-cards">Model cards</h2>
+<div class="cards">
+<article class="card" aria-labelledby="h-card-if">
+<h3 id="h-card-if">Isolation Forest (anomaly factor)</h3>
+{% if m.meta %}<dl class="facts">
+  <dt>Version</dt><dd><code>{{ m.meta.model_version }}</code>, features <code>{{ m.meta.feature_version }}</code></dd>
+  <dt>Trained</dt><dd>{{ when(m.meta.trained_at) }} on {{ m.meta.reference_rows }} payments, no labels</dd>
+  <dt>Threshold</dt><dd>{{ "%.3f"|format(m.meta.threshold) }}: {{ m.meta.threshold_source }}</dd>
+  <dt>Features</dt><dd>{{ m.meta.features|join(", ") }}</dd>
+  <dt>Use</dt><dd>One factor of the points score. {{ m.meta.note }}</dd>
+</dl>{% else %}<p class="state">{{ m.problem }}.</p>{% endif %}
+</article>
+<article class="card" aria-labelledby="h-card-lr">
+<h3 id="h-card-lr">Learned scorecard (second opinion)</h3>
+{% if card %}{% set cv = card.body.cross_validation %}<dl class="facts">
+  <dt>Version</dt><dd><code>{{ card.version }}</code>, trained for <code>{{ card.body.trained_for.rules }}</code> and <code>{{ card.body.trained_for.scoring }}</code></dd>
+  <dt>Data</dt><dd>{{ card.body.dataset.rows }} incidents ({{ card.body.dataset.positives }} positive) from synthetic worlds, seeds {{ card.body.dataset.seeds[0] }}–{{ card.body.dataset.seeds[-1] }}</dd>
+  <dt>Cross-validation</dt><dd>PR-AUC {{ "%.4f"|format(cv.logistic.mean) }} ± {{ "%.4f"|format(cv.logistic.sd) }}; points score {{ "%.4f"|format(cv.points_score.mean) }}; GBDT reference {{ "%.4f"|format(cv.gbdt_reference.mean) }}. A near-perfect score says the simulator is easy to learn, not that real fraud would be. Folds hold out whole worlds.</dd>
+  <dt>Use</dt><dd>Shown beside the score and as a queue sort. It changes no score and no outcome, and it is not a real fraud probability.</dd>
+</dl>{% else %}<p class="state">Unavailable: {{ card_problem }}</p>{% endif %}
+</article>
+<article class="card" aria-labelledby="h-card-tree">
+<h3 id="h-card-tree">Learned check-picker</h3>
+{% if tree %}{% set cv = tree.body.cross_validation %}<dl class="facts">
+  <dt>Version</dt><dd><code>{{ tree.body.version }}</code>, trained for <code>{{ tree.body.trained_for.contracts }}</code></dd>
+  <dt>Data</dt><dd>{{ cv.examples }} oracle decisions; {{ cv.leaves }} leaves, depth {{ cv.depth }}</dd>
+  <dt>Cross-validation</dt><dd>Matches the oracle on {{ "%.1f%%"|format(100 * cv.tree.mean) }} of choices; the fixed order matches on {{ "%.1f%%"|format(100 * cv.fixed_order.mean) }}.</dd>
+  <dt>Use</dt><dd>Chooses which checks to open. Contracts decide the outcome; budgets and citation checks apply as in every run.</dd>
+</dl>{% else %}<p class="state">Unavailable: {{ tree_problem }}</p>{% endif %}
+</article>
+</div>
+<p class="small muted">Held-out benchmark results for every model are on the <a href="/benchmark">benchmark page</a>.</p>
+</section>
+{% endblock %}

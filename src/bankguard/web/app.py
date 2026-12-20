@@ -18,6 +18,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .. import __version__, cases, pipeline
+from ..analytics import backtest, drift, summary
 from ..core import db, money, timeutil
 from ..core.models import Source
 from ..core.settings import Settings, load_config
@@ -32,6 +33,7 @@ from ..network import neighbourhood, rings
 from ..playbooks import pack, playbook
 from ..playbooks.policy import load_policy
 from ..ranking import learned
+from . import charts
 from .benchmark import load_results
 
 HERE = Path(__file__).parent
@@ -301,6 +303,70 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             found = rings.rings(c)
         return page(request, "network.html", title="Payment rings", rings=found,
                     drawings={r.ring_id: rings.draw(r) for r in found[:12]})
+
+    @app.get("/monitoring", response_class=HTMLResponse)
+    def monitoring(request: Request):
+        model, status = _model(settings)
+        with closing(conn()) as c:
+            m = drift.monitor(c, model, None if model else status)
+        card, card_problem = learned.load()
+        tree, tree_problem = planner.load()
+        psi_chart = score_chart = None
+        if m.features:
+            cfg = m.config
+            psi_chart = charts.bars([(f.feature, f.psi or 0.0) for f in m.features], digits=3, value_head="PSI",
+                                    refs=[(cfg["psi_moderate"], "moderate"), (cfg["psi_major"], "major")])
+        if m.scores:
+            e = m.scores.edges
+            cats = [f"{e[i]:.2f}" for i in range(len(e) - 1)]
+            pos = (m.scores.threshold - e[0]) / (e[-1] - e[0]) * len(cats) if e[-1] > e[0] else 0
+            score_chart = charts.columns(cats, [("Reference", [100 * v for v in m.scores.reference]),
+                                                ("Recent", [100 * v for v in m.scores.recent])], unit="%",
+                                         refs=[(pos, f"threshold {m.scores.threshold:.2f}")])
+        return page(request, "monitoring.html", title="Model monitoring", m=m, card=card, card_problem=card_problem,
+                    tree=tree, tree_problem=tree_problem, psi_chart=psi_chart, score_chart=score_chart)
+
+    @app.get("/analytics", response_class=HTMLResponse)
+    def analytics(request: Request, days: str = "all"):
+        with closing(conn()) as c:
+            if not c.execute("SELECT 1 FROM incidents LIMIT 1").fetchone():
+                raise NoData
+            s = summary.summary(c, days)
+        titles = load_config("rules")["rules"]
+        day_chart = charts.columns([d[5:] for d, _, _ in s.per_day],
+                                   [("Disputed", [float(x) for _, _, x in s.per_day]),
+                                    ("Alert only", [float(n - x) for _, n, x in s.per_day])], stacked=True) if s.per_day else None
+        rule_chart = charts.bars([(titles.get(r, {}).get("title", r), n) for r, n in s.by_rule], value_head="Alerts")
+        score_chart = charts.columns([b for b, _ in s.score_bins], [("Incidents", [float(n) for _, n in s.score_bins])])
+        outcome_chart = charts.bars([(playbook.outcome_title(o), n) for o, n in s.outcomes], value_head="Runs") if s.outcomes else None
+        names = {"deterministic": "Deterministic", "learned_tree": "Learned check-picker",
+                 "local_agent": "Local model", "fallback": "Fallback to deterministic"}
+        return page(request, "analytics.html", title="Analytics", s=s, day_chart=day_chart, rule_chart=rule_chart,
+                    score_chart=score_chart, outcome_chart=outcome_chart, mode_names=names)
+
+    @app.get("/backtest", response_class=HTMLResponse)
+    def backtest_lab(request: Request, rule: str = ""):
+        rules = load_config("rules")["rules"]
+        rule_id = rule if rule in rules else ""
+        params = backtest.tunable(rule_id) if rule_id else {}
+        given = {k: v for k, v in request.query_params.items() if k in params}  # another rule's fields are ignored
+        bt, problems, day_chart, incident_of = None, [], None, {}
+        if rule_id and given:
+            variant, problems = backtest.parse(rule_id, given)
+            if not problems:
+                with closing(conn()) as c:
+                    bt = backtest.run(c, rule_id, variant)
+                    shown = {x.alert.trigger_event_id for x in bt.added + bt.removed}
+                    for row in c.execute("SELECT incident_id, score_body FROM incidents"):
+                        for event_id in shown & set(json.loads(row["score_body"])["event_ids"]):
+                            incident_of[event_id] = row["incident_id"]
+                if bt.days:
+                    day_chart = charts.columns([d[5:] for d, _, _ in bt.days],
+                                               [("Current", [float(a) for _, a, _ in bt.days]),
+                                                ("Variant", [float(b) for _, _, b in bt.days])])
+        return page(request, "backtest.html", title="Rule backtesting", rules=rules, rule_id=rule_id, params=params,
+                    given=given, bt=bt, problems=problems, day_chart=day_chart, incident_of=incident_of,
+                    window=load_config("analytics")["backtest"]["dispute_window_days"])
 
     @app.get("/policies", response_class=HTMLResponse)
     def policies(request: Request):

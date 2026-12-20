@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_charts.html" import chart %}
+{% block main %}
+<h1>Rule backtesting</h1>
+<p class="summary">Rerun detection over every stored record with one rule's parameters changed, and see which alerts
+would appear or disappear. Records replay in arrival order, so features stay prior-only. Nothing is saved: to adopt
+a change, edit <code>config/rules.toml</code>, bump its version and rebuild.</p>
+<p class="state">An alert followed by a dispute from the same customer within {{ window }} days is counted as such.
+A dispute is a customer's claim, not proof. An alert with no dispute after it is not shown to be a false alarm.</p>
+
+<form method="get" action="/backtest" class="stack">
+<label for="rule">Rule</label>
+<select id="rule" name="rule">{% for rid, spec in rules.items() %}<option value="{{ rid }}" {% if rid == rule_id %}selected{% endif %}>{{ spec.title }} ({{ rid }})</option>{% endfor %}</select>
+{% if rule_id %}
+<fieldset><legend>Parameters for {{ rules[rule_id].title }}</legend>
+{% for name, current in params.items() %}<label for="p-{{ name }}">{{ name }} <span class="muted">(now {{ current }})</span></label>
+<input id="p-{{ name }}" name="{{ name }}" inputmode="decimal" value="{{ given.get(name, current) }}">{% else %}<p>This rule has no numeric parameters.</p>{% endfor %}
+</fieldset>{% endif %}
+<button type="submit">{{ "Run backtest" if rule_id else "Choose rule" }}</button>
+</form>
+
+{% if problems %}<div class="state state-bad" role="alert"><span class="label label-bad">Not run</span><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+{% if bt %}
+<section aria-labelledby="h-result">
+<h2 id="h-result">Result over {{ "{:,}".format(bt.events) }} records</h2>
+<table class="grid">
+  <thead><tr><th scope="col"></th><th scope="col" class="num">Current</th><th scope="col" class="num">Variant</th><th scope="col" class="num">Change</th></tr></thead>
+  <tbody>
+  {% for label, a, b in [("Alerts", bt.current.alerts, bt.variant.alerts), ("Customers alerted", bt.current.customers, bt.variant.customers),
+                          ("Followed by a dispute within " ~ bt.window_days ~ " days", bt.current.followed, bt.variant.followed),
+                          ("No dispute on record after", bt.current.not_followed, bt.variant.not_followed)] %}
+  <tr><th scope="row">{{ label }}</th><td class="num">{{ a }}</td><td class="num">{{ b }}</td><td class="num">{{ "%+d"|format(b - a) }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="small">Variant: {% for k, v in bt.variant_params.items() %}<code>{{ k }} = {{ v }}</code>{{ ", " if not loop.last }}{% endfor %}.</p>
+{% if day_chart %}{{ chart(day_chart, "bt-days", "Alerts per day", "(current rule and variant)") }}{% endif %}
+{% for title, items, total in [("Alerts the variant adds", bt.added, bt.added_total), ("Alerts the variant removes", bt.removed, bt.removed_total)] %}
+<h3>{{ title }}: {{ total }}</h3>
+{% if items %}<table class="grid small"><caption>{% if total > items|length %}First {{ items|length }} of {{ total }}{% else %}All {{ total }}{% endif %}, oldest first</caption>
+<thead><tr><th scope="col">When</th><th scope="col">Customer</th><th scope="col">Trigger record</th><th scope="col">Dispute after</th></tr></thead>
+<tbody>{% for x in items %}<tr><td>{{ when(x.alert.occurred_at) }}</td><td><code>{{ x.alert.user_id }}</code></td>
+<td>{% if x.alert.trigger_event_id in incident_of %}<a href="/incidents/{{ incident_of[x.alert.trigger_event_id] }}"><code>{{ x.alert.trigger_event_id }}</code></a>{% else %}<code>{{ x.alert.trigger_event_id }}</code>{% endif %}</td>
+<td>{{ "Yes" if x.followed else "None on record" }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

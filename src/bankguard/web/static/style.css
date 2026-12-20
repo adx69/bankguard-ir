@@ -94,3 +94,32 @@ details > summary { cursor: pointer; padding: .2rem 0; }
 .g-glyph { font-size: 11px; font-weight: 700; fill: var(--ink); }
 .g-node a:focus circle, .g-node a:focus rect, .g-node a:focus polygon { stroke: var(--link); stroke-width: 4; }
 .g-node a .g-label { fill: var(--link); text-decoration: underline; }
+
+/* Charts: two fixed categorical slots, hairline chrome, text in text colours only. */
+.chart { background: var(--panel); border: 1px solid var(--line); padding: .75rem 1rem; margin: 1rem 0; max-width: 46rem; }
+.chart figcaption { margin-bottom: .4rem; }
+.chart svg { max-width: 100%; height: auto; display: block; overflow: visible; }
+.s1 { fill: #257de0; } .s2 { fill: #f47230; }
+.c-grid { stroke: #e7e7e7; stroke-width: 1; }
+.c-base { stroke: #c2c2c2; stroke-width: 1; }
+.c-ref { stroke: #666666; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.c-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.c-name { fill: var(--ink); font-size: 12px; }
+.c-value { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.c-hit { fill: transparent; }
+.c-item:hover .c-mark { opacity: .78; }
+.c-legend { display: inline-flex; gap: 1rem; margin-left: 1rem; font-size: .9rem; }
+.c-key { display: inline-flex; align-items: center; gap: .35rem; }
+.c-swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; background: #257de0; }
+.c-swatch.s2 { background: #f47230; }
+.c-table { margin-top: .5rem; }
+.range { margin: .5rem 0 1rem; }
+.range a[aria-current] { font-weight: 700; text-decoration: none; color: var(--ink); }
+.tiles { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.tile { background: var(--panel); border: 1px solid var(--line); padding: .6rem 1rem; min-width: 9rem; }
+.tile-label { color: var(--muted); font-size: .9rem; }
+.tile-value { font-size: 1.6rem; font-weight: 600; }
+.tile-hero .tile-value { font-size: 3rem; line-height: 1.1; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.card { background: var(--panel); border: 1px solid var(--line); padding: .75rem 1rem; }
+.facts dt { font-weight: 600; margin-top: .4rem; } .facts dd { margin: 0; }

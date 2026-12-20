@@ -84,6 +84,7 @@ def test_learned_run_keeps_contracts_budgets_and_citations(tmp_path):
     tree, _ = policy.load()
     run = start_run(settings, incident, mode="local_agent", model=tree)
     assert run.mode_actual == "local_agent" and "learned decision tree" in run.model_name
+    assert run.mode_reason.startswith("The learned check-picker chose the checks")
     assert run.outcome == "unauthorized_use"
     assert run.counters["model_calls"] <= 3 and run.counters["bundles"] <= 2 and run.counters["tool_calls"] <= 10
     returned = {e for q in run.queries for e in q.event_ids}

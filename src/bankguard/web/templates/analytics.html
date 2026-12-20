@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_charts.html" import chart, tile %}
+{% block main %}
+<h1>Analytics</h1>
+<p class="summary">Counts read straight from the stored incidents, alerts, runs and decisions. Days are UTC
+calendar days of each incident's first record.</p>
+<nav class="range" aria-label="Time range">Range:
+{% for key, label in [("7", "Last 7 days"), ("14", "Last 14 days"), ("30", "Last 30 days"), ("all", "All records")] %}<a href="/analytics?days={{ key }}" {% if s.window == key %}aria-current="true"{% endif %}>{{ label }}</a>{{ " · " if not loop.last }}{% endfor %}
+<span class="muted">{% if s.start %}from {{ when(s.start) }} {% endif %}to {{ when(s.as_of) }}</span></nav>
+
+<div class="tiles">
+{{ tile("Incidents", "{:,}".format(s.incidents), hero=true) }}
+{{ tile("Disputed", "{:,}".format(s.disputed)) }}
+{{ tile("Alerts", "{:,}".format(s.alerts)) }}
+{{ tile("Investigation runs", "{:,}".format(s.runs)) }}
+{{ tile("Analyst decisions", "{:,}".format(s.decisions)) }}
+</div>
+{% if not s.incidents %}<p class="state">No incidents start in this range.</p>{% else %}
+{{ chart(day_chart, "days", "Incidents per day", "(disputed and alert-only)") }}
+{{ chart(rule_chart, "rules", "Alerts by rule") }}
+{{ chart(score_chart, "scorebins", "Incidents by score", "(points, 0 to 100)") }}
+{% if outcome_chart %}{{ chart(outcome_chart, "outcomes", "Investigation outcomes", "(every run on these incidents, including replays)") }}
+<table class="grid small"><caption>Runs by mode</caption><thead><tr><th scope="col">Mode</th><th scope="col" class="num">Runs</th></tr></thead>
+<tbody>{% for mode, n in s.modes %}<tr><th scope="row">{{ mode_names.get(mode, mode) }}</th><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="state">No investigation runs on these incidents yet.</p>{% endif %}
+{% if s.actions %}<table class="grid small"><caption>Analyst decisions</caption><thead><tr><th scope="col">Action</th><th scope="col" class="num">Count</th></tr></thead>
+<tbody>{% for a, n in s.actions %}<tr><th scope="row">{{ a }}</th><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endif %}
+{% endblock %}

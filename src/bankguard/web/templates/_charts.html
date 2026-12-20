@@ -1,0 +1,32 @@
+{# Inline SVG charts drawn from bankguard.web.charts. Every chart carries a table view; hover titles only repeat it. #}
+{% macro chart(c, cid, caption, note="") -%}
+<figure class="chart" aria-labelledby="{{ cid }}-cap">
+<figcaption id="{{ cid }}-cap"><strong>{{ caption }}</strong>{% if note %} <span class="muted">{{ note }}</span>{% endif %}
+{%- if c.series|length > 1 %}<span class="c-legend">{% for name, cls in c.series %}<span class="c-key"><span class="c-swatch {{ cls }}"></span>{{ name }}</span>{% endfor %}</span>{% endif %}</figcaption>
+<svg viewBox="0 0 {{ c.width }} {{ c.height }}" width="{{ c.width }}" height="{{ c.height }}" role="img" aria-labelledby="{{ cid }}-cap">
+{% for g in c.grid %}<line class="c-grid" x1="{{ g.x1 }}" y1="{{ g.y1 }}" x2="{{ g.x2 }}" y2="{{ g.y2 }}"/>{% endfor %}
+{% for t in c.ticks %}<text class="c-tick" x="{{ t.x }}" y="{{ t.y }}" text-anchor="{{ t.anchor }}">{{ t.text }}</text>{% endfor %}
+{% for m in c.marks %}<g class="c-item"><title>{{ m.title }}</title><rect class="c-hit" x="{{ m.hit[0] }}" y="{{ m.hit[1] }}" width="{{ m.hit[2] }}" height="{{ m.hit[3] }}"/><path class="c-mark {{ m.cls }}" d="{{ m.path }}"/></g>{% endfor %}
+{% if c.base %}<line class="c-base" x1="{{ c.base.x1 }}" y1="{{ c.base.y1 }}" x2="{{ c.base.x2 }}" y2="{{ c.base.y2 }}"/>{% endif %}
+{% for r in c.refs %}<line class="c-ref" x1="{{ r.x1 }}" y1="{{ r.y1 }}" x2="{{ r.x2 }}" y2="{{ r.y2 }}"/>{% if r.label %}<text class="c-tick" x="{{ r.label.x }}" y="{{ r.label.y }}" text-anchor="{{ r.label.anchor }}">{{ r.label.text }}</text>{% endif %}{% endfor %}
+{% for t in c.names %}<text class="c-name" x="{{ t.x }}" y="{{ t.y }}" text-anchor="{{ t.anchor }}">{{ t.text }}</text>{% endfor %}
+{% for t in c.values %}<text class="c-value" x="{{ t.x }}" y="{{ t.y }}" text-anchor="{{ t.anchor }}">{{ t.text }}</text>{% endfor %}
+{% for t in c.xlabels %}<text class="c-tick" x="{{ t.x }}" y="{{ t.y }}" text-anchor="{{ t.anchor }}">{{ t.text }}</text>{% endfor %}
+</svg>
+<details class="c-table"><summary>Table view</summary>
+<table class="grid small"><thead><tr>{% for h in c.columns %}<th scope="col"{% if not loop.first %} class="num"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in c.rows %}<tr>{% for v in row %}{% if loop.first %}<th scope="row">{{ v }}</th>{% else %}<td class="num">{{ v }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table>
+</details>
+</figure>
+{%- endmacro %}
+
+{% macro tile(label, value, hero=false) -%}
+<div class="tile{% if hero %} tile-hero{% endif %}"><div class="tile-label">{{ label }}</div><div class="tile-value">{{ value }}</div></div>
+{%- endmacro %}
+
+{% macro drift_label(band) -%}
+{%- if band == "major" -%}<span class="label label-bad">▲▲ Major shift</span>
+{%- elif band == "moderate" -%}<span class="label label-warn">▲ Moderate shift</span>
+{%- elif band == "stable" -%}<span class="label label-good">● Stable</span>
+{%- else -%}<span class="label">Unavailable</span>{%- endif -%}
+{%- endmacro %}

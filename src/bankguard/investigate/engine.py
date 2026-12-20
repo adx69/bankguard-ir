@@ -172,7 +172,8 @@ class Investigation:
             settled = (self._supported() or [INCONCLUSIVE])[0]
             if answer.outcome != settled:
                 raise AgentFailure("contract_overruled", "The model's conclusion does not match the evidence contract")
-            self.actual, self.reason = "local_agent", "The local model chose the checks; contracts set the outcome"
+            who = "The learned check-picker" if "learned decision tree" in self.model.name else "The local model"
+            self.actual, self.reason = "local_agent", f"{who} chose the checks; contracts set the outcome"
         except (AgentFailure, BudgetExceeded) as exc:
             code = exc.code if isinstance(exc, AgentFailure) else f"budget_{exc.kind}"
             self.actual, self.reason = "fallback", f"{exc} ({code}). Deterministic checks finished the run"

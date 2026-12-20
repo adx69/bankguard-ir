@@ -107,7 +107,8 @@ def test_untrusted_complaint_text_is_escaped(client, hero):
 
 
 def test_every_response_sets_a_strict_policy_and_makes_no_external_reference(client, hero):
-    for url in ("/", f"/incidents/{hero}", "/benchmark", "/policies", "/disputes/new", "/network", "/static/style.css"):
+    for url in ("/", f"/incidents/{hero}", "/benchmark", "/policies", "/disputes/new", "/network", "/analytics",
+                "/monitoring", "/backtest?rule=auth.failed_burst&threshold=6", "/static/style.css"):
         r = client.get(url)
         assert "default-src 'self'" in r.headers["content-security-policy"], url
         assert not re.search(r"(src|href|action)=\"(https?:)?//", r.text), url
@@ -201,6 +202,7 @@ def test_empty_state_before_seeding(tmp_path):
     html = c.get("/").text
     assert "No data yet" in html and "bankguard seed" in html
     assert "No data yet" in c.get("/network").text
+    assert "No data yet" in c.get("/analytics").text and "No data yet" in c.get("/monitoring").text
 
 
 def test_learned_risk_is_a_labelled_second_opinion(client, hero):
@@ -219,3 +221,34 @@ def test_learned_check_picker_runs_under_the_same_contracts(client, hero):
     assert "Learned check-picker chose checks" in done.text
     assert "Evidence supports: possible unauthorized use" in done.text
     assert client.post(f"/incidents/{hero}/runs", data={"token": t, "mode": "anything"}).status_code == 400
+
+
+def test_analytics_counts_match_the_stored_tables(client, settings):
+    html = client.get("/analytics").text
+    with db.session(settings.db_path) as conn:
+        incidents = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+        alerts = conn.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
+    tiles = dict(re.findall(r'tile-label">([^<]+)</div><div class="tile-value">([\d,]+)<', html))
+    assert int(tiles["Incidents"].replace(",", "")) == incidents and int(tiles["Alerts"].replace(",", "")) == alerts
+    assert html.count("Table view") >= 3 and html.count("<svg") == html.count("Table view")
+    week = client.get("/analytics?days=7").text
+    assert 'aria-current="true">Last 7 days' in week
+    assert "Last 7 days" in client.get("/analytics?days=bogus").text  # unknown range falls back to all records
+
+
+def test_monitoring_shows_drift_and_model_cards(client):
+    html = client.get("/monitoring").text
+    assert "Population stability index by feature" in html and "Table view" in html
+    assert "Isolation Forest" in html and "Learned scorecard" in html and "Learned check-picker" in html
+    assert "does not mean the model is wrong" in html
+
+
+def test_backtest_reruns_one_rule_and_rejects_bad_values(client):
+    form = client.get("/backtest?rule=auth.failed_burst").text
+    assert 'name="threshold"' in form and "Result over" not in form
+    same = client.get("/backtest?rule=auth.failed_burst&threshold=4").text
+    assert "Alerts the variant adds: 0" in same and "Alerts the variant removes: 0" in same
+    bad = client.get("/backtest?rule=auth.failed_burst&threshold=lots&window_minutes=1000").text
+    assert "Not run" in bad and "not a whole number" in bad and "outside" in bad
+    other = client.get("/backtest?rule=auth.failed_burst&min_history_logins=99").text
+    assert "Result over" not in other  # a field from another rule does not start a run

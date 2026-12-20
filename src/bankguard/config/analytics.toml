@@ -1,0 +1,19 @@
+# Monitoring and backtesting settings. Bump `version` whenever a value changes.
+version = "analytics-1.0.0"
+
+[monitoring]
+# The most recent window, compared with the anomaly model's reference period.
+recent_days = 7
+bins = 10
+# Population stability index bands: the common rule of thumb for "watch" and "act".
+psi_moderate = 0.10
+psi_major = 0.25
+# With fewer rows than this in either window, a comparison is shown as unavailable.
+min_rows = 30
+
+[backtest]
+# An alert counts as followed by a dispute when the same customer disputes a payment within this many days.
+dispute_window_days = 3
+# A parameter may move within these factors of its current value.
+min_factor = 0.25
+max_factor = 4.0
