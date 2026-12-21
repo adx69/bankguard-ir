@@ -77,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        outcome_title=playbook.outcome_title, rules=load_config("rules")["rules"], feature_label=feature_label,
                        slot_need={(h, slot["id"]): slot["need"] for h, spec in load_config("contracts")["hypotheses"].items()
                                   for slot in spec["slots"]})
+    env.filters["risk"] = lambda r: ">99%" if r >= 0.995 else "<1%" if r < 0.005 else f"{100 * r:.0f}%"
     env.filters["pretty"] = lambda raw: json.dumps(json.loads(raw), indent=2, ensure_ascii=False)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 

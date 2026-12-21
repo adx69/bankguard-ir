@@ -14,9 +14,10 @@ version changes, the app stops using the file and says why. Retrain the file; ne
 ## 1. Build a dataset on the CPU
 
 ```bash
-uv run bankguard dataset --seeds 1001-1008 --workers 2     # about 13 min on 4 shared CPUs, peak ~1.5 GB
+uv run bankguard dataset --seeds 1001-1008 --workers 2     # about 13 min on 4 shared CPUs
 ```
 
+Each worker holds one world in memory, about as much as one benchmark run, so `--workers 1` halves the peak.
 Each seed is a separate simulated bank, built with the `benchmark` profile. The benchmark seed and the stress
 seed in `config/evaluation.toml` are refused, so the training data never contains a test case. Output goes to
 `var/datasets/<dataset>-<profile>-<seeds>/`:

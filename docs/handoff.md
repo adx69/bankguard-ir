@@ -52,6 +52,9 @@ Run `claude` in the repo folder and say:
 | Ranking without the model | `ranking.score.priority(ctx, use_ml=False)` |
 | All-evidence reference run | `Investigation(..., exhaustive=True, limits=Limits(bundles=5, tool_calls=20, ...))` |
 | 200 held-out cases | `bankguard seed --profile benchmark`; truth is in `evaluation_only/truth.json` |
+| Learned scorecard and check-picker | `ranking.learned.load()`, `investigate.policy.load()`; each returns the model or the reason it is unavailable |
+| Retrain after a version bump | `bankguard dataset`, then `train-ranker` and `train-planner` ([training](training.md)) |
+| Colab fine-tune | `training/drive.sh` (rclone remote `gdrive-simplyadx`, folder `Projects/BankGuard-IR`) and `training/colab_planner_lora.ipynb` |
 
 ## Things that are easy to get wrong
 
@@ -60,6 +63,8 @@ Run `claude` in the repo folder and say:
 - The coerced enrolment scenario is meant to fail. Report it; do not tune contracts to the simulator.
 - Benchmark labels are fixed before random record loss, so a sensible abstention can still count as a miss. State this next to the numbers.
 - A 30-case check on the `small` profile was used to look for bugs. It is not a benchmark result and should not be quoted as one.
+- Bumping the rules, scoring or contracts version switches the learned models off until they are retrained. That is intended: rebuild the dataset rather than editing the JSON files.
+- The learned scorecard's near-perfect held-out score describes the simulator. Quote it next to the stress-test result and the caveat.
 
 ## Browser check (added at milestone 4)
 

@@ -37,15 +37,36 @@ flowchart LR
 | `bankguard.detect` | Prior-only history, rules, alerts, repeat collapse |
 | `bankguard.correlate` | Candidate search, graph, guarded clustering |
 | `bankguard.ml` | Feature table, Isolation Forest, model metadata |
-| `bankguard.ranking` | Versioned 0–100 score |
-| `bankguard.investigate` | Contracts, bundles, budget, state machine, agent, validator, replay |
+| `bankguard.ranking` | Versioned 0–100 score; the learned scorecard (`learned.py`), a second opinion read from JSON weights |
+| `bankguard.investigate` | Contracts, bundles, budget, state machine, agent, validator, replay; the learned check-picker (`policy.py`) |
+| `bankguard.network` | Incident neighbourhood graphs and payment rings (Louvain), drawn as inline SVG |
+| `bankguard.analytics` | Read-only monitoring (PSI drift), rule backtests and operational summaries |
 | `bankguard.cases` | Read models (queue, incident, timeline, links) and analyst decisions, shared by CLI, web and pack |
 | `bankguard.playbooks` | Policies, templates, evidence pack |
 | `bankguard.web` | FastAPI, server-rendered pages |
 | `bankguard.simulation` | Seeded generator. Writes truth separately |
-| `bankguard.evaluation` | Hand-authored cases, metrics, benchmark (writes `benchmarks/results/`) |
+| `bankguard.evaluation` | Hand-authored cases, metrics, benchmark (writes `benchmarks/results/`), training datasets, oracle labels, model training |
 
 `simulation` and `evaluation` are the only packages that may see truth. The application never imports them; a test parses imports to enforce this.
+
+## Learned models
+
+```mermaid
+flowchart LR
+  W[Seeds 1001-1008, separate worlds] --> DS[bankguard dataset]
+  DS --> IC[incidents.csv: features + labels]
+  DS --> PJ[planner.jsonl: oracle check choices]
+  IC --> TR[train-ranker] --> RJ[(config/models/ranker.json)]
+  PJ --> TP[train-planner] --> PT[(config/models/planner-tree.json)]
+  PJ -.optional.-> CO[Colab LoRA fine-tune] -.-> GG[GGUF for local Ollama]
+  RJ --> UI2[Queue and workspace: second opinion]
+  PT --> INV2[Investigation: picks checks only]
+```
+
+Training lives in `bankguard.evaluation`, because it reads labels. The application reads only the two JSON files.
+Each file records the rules, scoring and contracts versions it was trained for; when one differs, the model is
+shown as unavailable with the reason. The check-picker implements the same `ModelClient` protocol as a local model,
+so contracts, the budget, validation and fallback apply unchanged. See [training](training.md) and ADR-0006.
 
 ## Time and leakage
 

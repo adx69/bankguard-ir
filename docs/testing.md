@@ -1,7 +1,7 @@
 # Testing
 
 ```bash
-uv run pytest -q          # about 20 s on 4 CPUs, in parallel
+uv run pytest -q          # about 30 s on 4 CPUs, in parallel
 uv run ruff check src tests
 ```
 
@@ -25,11 +25,15 @@ CI (`.github/workflows/ci.yml`) runs lint, the tests with coverage, and a contai
 | Export integrity: files, checksums, tamper detected, links checked, fabricated citation blocks export, earlier exports kept | `tests/test_export.py` |
 | Offline: seed, train, investigate, fallback, export and web with every socket connection refused | `tests/test_offline.py` |
 | 12+ hand-authored cases in matched pairs; only documented limitations miss | `tests/test_evaluation.py` |
-| Benchmark output: shape, unavailable stays null, counts add up | `tests/test_evaluation.py` |
+| Benchmark output: shape, unavailable stays null, counts add up; learned columns scored on the same incidents; stress test wiring | `tests/test_evaluation.py` |
+| Payee fan-in is prior-only, needs arrived records, never joins two customers; rings separate a mule from a new shop; an address is context only | `tests/test_network.py` |
+| Learned models: shipped files match the configuration, stale files switch off, contributions add up, the tree never opens a closed check, a learned run keeps contracts, budgets and citations, datasets refuse held-out seeds | `tests/test_learned.py` |
+| PSI and its bands, backtest bounds and types, a backtest saves nothing, summaries match the tables, chart geometry (bar cap, stacking, axis steps) | `tests/test_analytics.py` |
+| Learned risk is labelled as a second opinion; the learned check-picker runs from the workspace; analytics, monitoring and backtest pages | `tests/test_web.py` |
 
 ## Browser check
 
-`scripts/browser_check.py` drives the main flow in a real Chromium using only the keyboard. It covers the skip link, opening the top disputed incident, a deterministic run, a replay with the confirmation set to approved, the comparison, an analyst decision, the evidence pack download and the benchmark page. It records every request and fails if any leaves the app's origin or if the console logs an error. It needs Playwright, so it is not part of `pytest`. See [handoff.md](handoff.md#browser-check-added-at-milestone-4) for running it from the Playwright Docker image.
+`scripts/browser_check.py` drives the main flow in a real Chromium using only the keyboard. It covers the skip link, opening the top disputed incident, a deterministic run, a replay with the confirmation set to approved, the comparison, an analyst decision, the evidence pack download and the benchmark page. It then reaches the network, analytics, monitoring and backtest pages from the navigation, changes the analytics range, opens a chart's table view, and runs a backtest with a changed threshold. It records every request and fails if any leaves the app's origin or if the console logs an error. It needs Playwright, so it is not part of `pytest`. See [handoff.md](handoff.md#browser-check-added-at-milestone-4) for running it from the Playwright Docker image.
 
 Last result (2026-12-16, server): all steps passed, 28 requests, none outside the origin, no console errors.
 

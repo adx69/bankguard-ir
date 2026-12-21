@@ -53,6 +53,10 @@ flowchart LR
 | T13 | **Rewriting history** | Runs, decisions and raw records are append-only; replays are separate runs with hypothetical records marked as such; exports go to new folders | `investigate/runs.py`, `cases.py`; `tests/test_export.py::test_earlier_exports_and_runs_are_kept` |
 | T14 | **Altered evidence pack** | SHA-256 per file in a manifest; `verify` reports mismatches | `playbooks/pack.py`; `tests/test_export.py::test_pack_has_every_file_and_matching_checksums` |
 | T15 | **Container escape surface** | Non-root user, read-only root filesystem, `no-new-privileges`, published on loopback only | `Dockerfile`, `compose.yaml` |
+| T16 | **A stale or edited learned model** reorders the queue or steers checks | Both models only advise: the scorecard changes no score or outcome, and the check-picker answers through the same contract, budget and validator as any model. Each file records the versions it was trained for, and a mismatch switches it off with a reason | `ranking/learned.py`, `investigate/policy.py`; `tests/test_learned.py::test_a_scorecard_trained_for_other_rules_or_scoring_is_not_used`, `test_learned_run_keeps_contracts_budgets_and_citations` |
+| T17 | **Training leaks test cases** into a learned model | Datasets refuse the benchmark and stress seeds; folds hold out whole worlds; the stress world is generated with a profile no dataset uses | `evaluation/datasets.py`; `tests/test_learned.py::test_datasets_refuse_benchmark_and_stress_seeds` |
+| T18 | **Training data leaves the machine** | Only synthetic datasets and code archives are copied, by a manual script (`training/drive.sh`) to the owner's own Drive; the app never contacts Drive or Colab, and a fine-tuned model is used only through a loopback Ollama | `training/drive.sh`; T9 controls |
+| T19 | **A backtest or monitoring page changes state** | Both run detection in memory over a read of the stored records and write nothing; they use GET only | `analytics/`; `tests/test_analytics.py::test_backtest_shows_alerts_a_stricter_threshold_removes` |
 
 ## Out of scope, stated plainly
 

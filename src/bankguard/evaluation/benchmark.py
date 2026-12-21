@@ -493,6 +493,9 @@ def readme_block(r: dict) -> str:
         ("Check-picker macro F1, fixed order → learned tree", "unavailable" if not r["investigation"].get("learned_tree") else
          f"{f(d['macro_f1'])} → {f(r['investigation']['learned_tree']['macro_f1'])}",
          "the tree only picks which checks to open; contracts decide"),
+        ("Stress test macro F1, fixed order → learned tree", "unavailable" if not (r.get("stress_test") or {}).get("learned_tree") else
+         f"{f(r['stress_test']['deterministic']['macro_f1'])} → {f(r['stress_test']['learned_tree']['macro_f1'])}",
+         "same unseen world; shows whether its choices carry over"),
         ("Grouping pairwise precision / recall", f"{f(g['pairwise_precision'])} / {f(g['pairwise_recall'])}", f"{g['incidents_mixing_customers']} incidents mix customers"),
         ("Latency p50 / p95", "unavailable" if d["latency_ms_p50"] is None else
          f"{d['latency_ms_p50']:.0f} ms / {d['latency_ms_p95']:.0f} ms", "per investigation on CPU, limit 30 s"),

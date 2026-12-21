@@ -43,7 +43,7 @@
   {% for r in rows %}
     <tr>
       <td class="num"><strong>{{ "%.1f"|format(r.score) }}</strong></td>
-      {% if risk %}<td class="num">{{ "%.0f"|format(100 * risk[r.incident_id]) }}%</td>{% endif %}
+      {% if risk %}<td class="num">{{ risk[r.incident_id]|risk }}</td>{% endif %}
       <td><a href="/incidents/{{ r.incident_id }}">{{ r.title }}</a><br><code class="small">{{ r.incident_id }}</code></td>
       <td>{% if r.disputed %}<span class="label label-warn">Disputed</span>{% else %}<span class="label">Alert only</span>{% endif %}</td>
       <td class="num">{{ money(r.amount_paise) }}</td>

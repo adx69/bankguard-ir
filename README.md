@@ -20,6 +20,9 @@ All data is synthetic, from a fictional bank. There are no bank integrations, ac
 - **Explainable ranking.** The 0–100 priority score is not a probability. It shows each factor's points, maximum and reason, the deductions, and the factors that held it back from scoring higher. An Isolation Forest trained on an earlier benign period feeds one capped factor, and its threshold is frozen on validation data without labels.
 - **Leakage controls you can test.** Features use only records that occurred before the event and had already arrived. Simulation truth is fenced off, and a test parses every import to prove the application never reads it.
 - **Guarded correlation.** A weighted NetworkX graph joins alerts by exact payment or session links and corroborated overlap, while down-weighting common hubs. An IP address alone never joins incidents, and refused merges are kept with their reasons.
+- **Payment rings.** A prior-only fan-in rule flags a first payment to a payee new to the bank that several other customers just started paying. Louvain communities over customers, new payees and shared devices separate a mule ring from a newly opened shop, and each incident shows its neighbourhood as an inline SVG graph with a table equivalent.
+- **Learned models that only advise.** A logistic scorecard trained on eight separate synthetic worlds sits beside the points score as a second opinion, split into per-feature contributions. A decision-tree check-picker chooses which checks to open under the same contracts and budget. Both switch themselves off when the rules or contracts they were trained for change, and a stress world with stealthier attackers tests how far they generalise. An optional Colab notebook fine-tunes a small open model for the same role ([training](docs/training.md)).
+- **Monitoring, backtesting and analytics.** PSI drift against the anomaly model's reference period, rule backtests that rerun detection in memory and save nothing, and an operations dashboard. All are server-rendered SVG with a table view under every chart.
 - **Replay and comparison.** Re-run a case with one confirmation record changed. Both runs are kept and can be compared side by side.
 - **Evidence pack.** A playbook drawn from a versioned fictional policy, in which every step links to a policy section and a finding. It ships with the timeline, findings, entities, audit trail and a checksum manifest.
 - **Security by construction.** Read-only parameterised queries, strict CSP, host and origin checks, a form token, loopback binding, and a test that runs the whole pipeline with the network blocked. See the [threat model](docs/threat-model.md).
@@ -31,14 +34,18 @@ All data is synthetic, from a fictional bank. There are no bank integrations, ac
 
 | Measure | Result | Basis |
 |---|---|---|
-| Investigation macro F1, 4 outcomes | 0.918 | 200 held-out disputed cases, deterministic mode |
-| Unsupported claims | 0 | of 557 findings; every citation rechecked |
+| Investigation macro F1, 4 outcomes | 0.920 | 200 held-out disputed cases, deterministic mode |
+| Unsupported claims | 0 | of 563 findings; every citation rechecked |
 | Citation validity | 1.000 | findings whose citations came from the run's own queries |
-| Abstentions | 69 | 10 where a decisive outcome was expected (see failure analysis) |
-| Ranking PR-AUC, rules → rules + Isolation Forest | 0.905 → 0.967 | 690 test-period incidents, 154 positive |
-| Recall at review capacity, rules → rules + ML | 0.578 → 0.649 | top 100 incidents |
-| Grouping pairwise precision / recall | 0.995 / 1.000 | 0 incidents mix customers |
-| Latency p50 / p95 | 22 ms / 48 ms | per investigation on CPU, limit 30 s |
+| Abstentions | 58 | 8 where a decisive outcome was expected (see failure analysis) |
+| Ranking PR-AUC, rules → rules + Isolation Forest | 0.921 → 0.959 | 720 test-period incidents, 147 positive |
+| Recall at review capacity, rules → rules + ML | 0.646 → 0.680 | top 100 incidents |
+| Ranking PR-AUC, learned scorecard | 1.000 | logistic model trained with labels on 8 other seeds; mostly shows how learnable the simulator is |
+| Stress test PR-AUC, points → scorecard | 0.841 → 0.998 | unseen world where attackers look like the customer |
+| Check-picker macro F1, fixed order → learned tree | 0.920 → 0.923 | the tree only picks which checks to open; contracts decide |
+| Stress test macro F1, fixed order → learned tree | 0.942 → 0.928 | same unseen world; shows whether its choices carry over |
+| Grouping pairwise precision / recall | 0.997 / 1.000 | 0 incidents mix customers |
+| Latency p50 / p95 | 24 ms / 67 ms | per investigation on CPU, limit 30 s |
 | Hand-authored cases | 15 / 17 | misses are documented limitations |
 | Local-model agent | unavailable | no model on the build machine; never reported as zero |
 
@@ -50,11 +57,15 @@ These figures describe a simulator written by the same team as the contracts, so
 
 ## Screenshots
 
-| Incident queue with real pipeline counts | Score breakdown and "Why not higher?" |
+| Incident queue with pipeline counts and learned risk | Score breakdown and "Why not higher?" |
 |---|---|
 | ![Queue](docs/images/queue.png) | ![Score](docs/images/score.png) |
 | **Original run vs replay with one record changed** | **Policy-linked playbook and evidence pack** |
 | ![Compare](docs/images/compare.png) | ![Playbook](docs/images/playbook.png) |
+| **Payment rings: a mule payee and the customers who started paying it** | **Analytics: incidents per day, alerts by rule, outcomes** |
+| ![Payment rings](docs/images/network.png) | ![Analytics](docs/images/analytics.png) |
+| **Model monitoring: PSI drift and model cards** | **Benchmark: every model against its baseline** |
+| ![Monitoring](docs/images/monitoring.png) | ![Benchmark](docs/images/benchmark.png) |
 
 ## Quick start
 
@@ -115,7 +126,7 @@ One Python application: the CLI and the web interface call the same services ove
 
 ## Tech stack
 
-Python 3.13 · FastAPI with server-rendered Jinja2 · SQLite (WAL) · Pydantic · pandas · scikit-learn (Isolation Forest) · NetworkX · pytest with xdist · ruff · uv · Docker · optional Ollama on loopback. No frontend build, no vector database, no GPU.
+Python 3.13 · FastAPI with server-rendered Jinja2 · SQLite (WAL) · Pydantic · pandas · scikit-learn (Isolation Forest, logistic scorecard, decision tree) · NetworkX (weighted graph, Louvain) · pytest with xdist · ruff · uv · Docker · optional Ollama on loopback. Optional training on a Colab GPU (LoRA with PEFT), synced with rclone. No frontend build, no vector database, no GPU at runtime.
 
 ## Project layout
 
@@ -126,15 +137,19 @@ src/bankguard/
   detect/        prior-only history, versioned rules, repeat collapse
   correlate/     candidate search, weighted graph, merge guards
   ml/            feature table, Isolation Forest, model metadata
-  ranking/       versioned 0-100 priority score
-  investigate/   evidence contracts, bundles, budget, state machine, agent, validator, replay
+  ranking/       versioned 0-100 priority score, learned scorecard (second opinion)
+  investigate/   evidence contracts, bundles, budget, state machine, agent, learned check-picker, validator, replay
+  network/       incident neighbourhoods and payment rings, inline SVG layout
+  analytics/     drift monitoring, rule backtests, operational summaries (read-only)
   playbooks/     versioned policy, approved templates, evidence pack
   web/           FastAPI app, templates, local CSS and JS
   cases.py       read models and analyst decisions shared by CLI, web and pack
-  config/        versioned rules, scoring, contracts and evaluation settings
+  config/        versioned rules, scoring, contracts, analytics and evaluation settings; trained models/
   simulation/    seeded generator (writes truth separately)
-  evaluation/    hand-authored cases and the benchmark (the only readers of truth)
+  evaluation/    hand-authored cases, benchmark, datasets, oracle, training (the only readers of truth)
 tests/           unit, integration, web, export, offline and evaluation tests
+training/        Colab fine-tune notebook and the Drive sync script (manual, never used at runtime)
+scripts/         keyboard-only browser check
 benchmarks/      committed benchmark results
 docs/            architecture, ADRs, threat model, data dictionary, failure analysis, testing
 ```
@@ -162,6 +177,8 @@ BANKGUARD_OLLAMA_MODEL=<model> uv run bankguard investigate <incident> --agent
 
 Only loopback endpoints are accepted. With no model, an agent request falls back to deterministic checks and is labelled as fallback, with the reason.
 
+The learned check-picker needs no model server: `uv run bankguard investigate <incident> --learned`, or choose it in the workspace. To fine-tune a small open model for the same role on a free Colab GPU and check its speed on your CPU, follow [docs/training.md](docs/training.md).
+
 ## Hardware
 
 Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
@@ -169,7 +186,9 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 | Task | Time | Peak memory |
 |---|---|---|
 | `seed` + `train`, demo profile | about 10 s | about 200 MB |
-| `benchmark` (86 000 events, 200 investigations) | about 100 s | about 740 MB |
+| `benchmark` (86 000 events, 200 investigations × 2 modes, plus the stress world) | about 4 min | about 1.1 GB |
+| `dataset`, 8 worlds, 2 workers | about 13 min | |
+| `train-ranker` and `train-planner` | under a minute each | |
 | One deterministic investigation | tens of milliseconds | |
 
 ## Documentation
@@ -177,10 +196,11 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 | Document | What it covers |
 |---|---|
 | [Architecture](docs/architecture.md) | Packages, time and leakage rules, investigation states, trust boundaries |
-| [Threat model](docs/threat-model.md) | Assets, boundaries, 15 threats and the code or test that enforces each control |
-| [Decision records](docs/adr/) | State machine, label-free threshold, SQLite and server rendering, playbook links, benchmark design |
+| [Threat model](docs/threat-model.md) | Assets, boundaries, 19 threats and the code or test that enforces each control |
+| [Decision records](docs/adr/) | State machine, label-free threshold, SQLite and server rendering, playbook links, benchmark design, learned models and read-only analytics |
 | [Data dictionary](docs/data-dictionary.md) | Source fields, stored tables, evidence pack files |
 | [Failure analysis](docs/failure-analysis.md) | Every class of benchmark miss and why it happens |
+| [Training](docs/training.md) | Datasets, the learned scorecard and check-picker, the optional Colab fine-tune and CPU latency check |
 | [Testing](docs/testing.md) | What the tests cover, the browser check, the Docker check |
 | [Benchmark results](benchmarks/results/benchmark.md) | Full generated tables, machine, seed and versions |
 
@@ -192,6 +212,7 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 - **Two bundles per run.** A deciding record in a third evidence bundle is not reached; the run abstains and names what it did not check.
 - **Record loss means abstention.** Expected outcomes are fixed before random record loss, so a correct abstention after loss is counted as a miss.
 - **Local model untested on a real model.** It has been exercised only with labelled fake adapters.
+- **Learned models learn this simulator.** The scorecard scores near 1.0 on held-out worlds because the simulator is easy to learn. That is not evidence of real-world skill, and the stress test shows what is lost when attackers change their habits.
 - **No login, one analyst.** Decisions are local records. There is no multi-user concurrency control.
 - **Checksums are not signatures.** The evidence pack detects accidental change only. It is not tamper-proof and carries no regulatory certification.
 - **The policy is fictional.** The response policy is written for the simulation and is not legal or regulatory guidance.

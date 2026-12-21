@@ -199,7 +199,7 @@
 {% for n in sc.notes %}<p class="state">{{ n }}</p>{% endfor %}
 <h3>Learned second opinion</h3>
 {% if opinion %}
-<p>Learned risk <strong>{{ "%.0f"|format(100 * opinion.risk) }}%</strong> from <code>{{ card.version }}</code>, a logistic scorecard trained on
+<p>Learned risk <strong>{{ opinion.risk|risk }}</strong> from <code>{{ card.version }}</code>, a logistic scorecard trained on
 {{ card.body.dataset.rows }} incidents from synthetic worlds (seeds {{ card.body.dataset.seeds[0] }}–{{ card.body.dataset.seeds[-1] }}) that the benchmark never uses.
 It is not a real fraud probability, and it changes neither the score above nor any outcome.</p>
 <table class="grid small">

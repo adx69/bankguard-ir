@@ -252,3 +252,8 @@ def test_backtest_reruns_one_rule_and_rejects_bad_values(client):
     assert "Not run" in bad and "not a whole number" in bad and "outside" in bad
     other = client.get("/backtest?rule=auth.failed_burst&min_history_logins=99").text
     assert "Result over" not in other  # a field from another rule does not start a run
+
+
+def test_learned_risk_never_shows_certainty(client):
+    cells = re.findall(r'<td class="num">([^<]*%)</td>', client.get("/").text)
+    assert cells and "100%" not in cells and "0%" not in cells

@@ -1,4 +1,4 @@
-"""Drive the primary analyst flow in a real Chromium, keyboard only, and record every request.
+"""Drive the primary analyst flow and the analysis pages in a real Chromium, keyboard only, recording every request.
 
 Not part of the test suite: it needs Playwright and a browser. See docs/testing.md for how to run it.
     python scripts/browser_check.py http://127.0.0.1:8765 out/
@@ -103,6 +103,44 @@ def main() -> None:
 
         page.goto(BASE + "/benchmark")
         note("Benchmark view renders", page, "07-benchmark")
+
+        def nav(label: str) -> None:
+            tab_to(page, f"el.tagName === 'A' && el.closest('nav') && el.textContent.trim() === '{label}'")
+            with page.expect_navigation():
+                page.keyboard.press("Enter")
+
+        nav("Network")
+        assert "Payment rings" in page.content()
+        note("Network page reached by keyboard", page, "08-network")
+
+        nav("Analytics")
+        tab_to(page, "el.tagName === 'A' && el.textContent.trim() === 'Last 7 days'")
+        with page.expect_navigation():
+            page.keyboard.press("Enter")
+        assert 'aria-current="true">Last 7 days' in page.content()
+        tab_to(page, "el.tagName === 'SUMMARY' && el.textContent.includes('Table view')")
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.parentElement.open")
+        note("Analytics range filter and a chart's table view by keyboard", page, "09-analytics")
+
+        nav("Monitoring")
+        assert "Population stability index" in page.content() or "Monitoring unavailable" in page.content()
+        note("Monitoring page reached by keyboard", page, "10-monitoring")
+
+        nav("Backtest")
+        tab_to(page, "el.tagName === 'SELECT' && el.id === 'rule'")
+        assert page.evaluate("document.activeElement.value") == "auth.failed_burst"
+        tab_to(page, "el.tagName === 'BUTTON' && el.textContent.includes('Choose rule')")
+        with page.expect_navigation():
+            page.keyboard.press("Enter")
+        tab_to(page, "el.tagName === 'INPUT' && el.name === 'threshold'")
+        page.keyboard.press("Control+A")
+        page.keyboard.type("6")
+        tab_to(page, "el.tagName === 'BUTTON' && el.textContent.includes('Run backtest')")
+        with page.expect_navigation():
+            page.keyboard.press("Enter")
+        assert "Result over" in page.content()
+        note("Backtest run with a changed threshold by keyboard", page, "11-backtest")
         browser.close()
 
     outside = sorted({u for u in requests if urlsplit(u).netloc != ORIGIN and not u.startswith(("data:", "blob:"))})

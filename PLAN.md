@@ -8,10 +8,10 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-17, server):** M0 to M5 done and on `main`. Presentation pass done: CI workflow (lint, tests with coverage, container smoke test), README rewritten with screenshots, highlights and a results table generated from `benchmark.json`, threat model, package metadata.
-- **Verified:** 97 tests pass, ruff clean, 96% line coverage locally. Workflow passes actionlint and its commands pass locally. Keyboard-only browser check in real Chromium; benchmark end to end; Docker image built and Compose service checked, then removed (Docker on the server is for tests only; Dokploy runs the deployment). Clean clone ran setup, seed, train, demo, investigate, export, test, lint and benchmark.
-- **Not verified:** the workflow on GitHub itself (no `gh` on the server; check the Actions tab after the push). Any real local model (Ollama not installed), so agent-mode results are unavailable. Browsers other than Chromium; screen readers.
-- **Next step:** check the first CI run on GitHub. Create the Dokploy Compose application. Optional: run a small Ollama model and rerun `bankguard benchmark` to fill the agent row.
+- **State (2026-12-21, server):** M0 to M5 on `main`. M6 on branch `worktree-m4-m5`: mule payees and the fan-in rule, network view and payment rings, training datasets, the learned scorecard and learned check-picker, the stress world, and the monitoring, backtesting and analytics pages. The Colab fine-tune is ready to run but has not been run.
+- **Verified:** 138 tests pass, ruff clean. Final benchmark regenerated `benchmarks/results` and the README block (seed 7, 4 CPUs, about 4 min). Keyboard-only browser check in real Chromium across the main flow and the network, analytics, monitoring and backtest pages: no requests outside the app, no console errors. Drive folders created on `gdrive-simplyadx:Projects/BankGuard-IR`.
+- **Not verified:** the Colab notebook (no GPU here; its scoring code was checked against reference replies on the CPU). Any real local model, so agent-mode results stay unavailable. The CI workflow on GitHub. Browsers other than Chromium; screen readers.
+- **Next step:** `training/drive.sh push-data` and `push-code`, run the notebook on a T4, then `pull-model` and the CPU latency check in docs/training.md. Then decide whether the fine-tuned model is fast enough to enable.
 - **Next failing test:** none.
 - **Recovery command:** `uv sync && uv run pytest -q`
 
@@ -57,13 +57,14 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ### M6 Networks, learned models, analytics
 - [x] Mule payees and new-shop decoys in the simulator (sim-1.1.0), prior-only payee fan-in rule (rules-1.1.0), incident network view and payment rings page
-- [ ] Training datasets built on CPU from seeds disjoint from the benchmark, with a manifest
-- [ ] Learned scorecard ranker (JSON weights, per-feature contributions) against the points score and a GBDT reference
-- [ ] Learned check-picker: oracle labels, CPU decision-tree policy, Colab LoRA fine-tune of a small model, CPU latency check
-- [ ] Model monitoring page (drift, score distributions, model cards)
-- [ ] Rule backtesting lab
-- [ ] Analytics dashboard
-- **Exit check:** benchmark reports every new model against its baseline on held-out seeds; all pages pass the keyboard browser check with no external requests
+- [x] Training datasets built on CPU from seeds disjoint from the benchmark, with a manifest (`bankguard dataset`, seeds 1001-1008)
+- [x] Learned scorecard ranker (JSON weights, per-feature contributions) against the points score and a GBDT reference, plus a stress world (`benchmark-stealth`)
+- [x] Learned check-picker: oracle labels and a CPU decision-tree policy, in the CLI, the workspace and the benchmark
+- [ ] Colab LoRA fine-tune of a small model and its CPU latency check (notebook, Drive sync script and Drive folders are ready; needs a Colab session, see docs/training.md)
+- [x] Model monitoring page (drift, score distributions, model cards)
+- [x] Rule backtesting lab
+- [x] Analytics dashboard
+- **Exit check:** benchmark reports every new model against its baseline on held-out seeds; all pages pass the keyboard browser check with no external requests. **Passed 2026-12-21** for everything above except the Colab fine-tune, which has no results yet
 
 ## Environment facts (2026-12-09)
 
