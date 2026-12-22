@@ -8,7 +8,7 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 
 ## Checkpoint
 
-- **State (2026-12-21, server):** M0 to M5 on `main`. M6 on branch `worktree-m4-m5`: mule payees and the fan-in rule, network view and payment rings, training datasets, the learned scorecard and learned check-picker, the stress world, and the monitoring, backtesting and analytics pages. The Colab fine-tune is ready to run but has not been run.
+- **State (2026-12-22, server):** M0 to M6 on `main`. M6 added: mule payees and the fan-in rule, network view and payment rings, training datasets, the learned scorecard and learned check-picker, the stress world, and the monitoring, backtesting and analytics pages. The Colab fine-tune is ready to run but has not been run.
 - **Verified:** 138 tests pass, ruff clean. Final benchmark regenerated `benchmarks/results` and the README block (seed 7, 4 CPUs, about 4 min). Keyboard-only browser check in real Chromium across the main flow and the network, analytics, monitoring and backtest pages: no requests outside the app, no console errors. Drive folders created.
 - **Not verified:** the Colab notebook (no GPU here; its scoring code was checked against reference replies on the CPU). Any real local model, so agent-mode results stay unavailable. The CI workflow on GitHub. Browsers other than Chromium; screen readers.
 - **Drive (2026-12-21):** the dataset (checked with `rclone check`, 0 differences), the code archive of commit `2b2ea27` and the notebook are in `gdrive-simplyadx:Projects/BankGuard-IR` (`20_data/synthetic/`, `10_code/`, `30_notebooks/`).
