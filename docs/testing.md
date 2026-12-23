@@ -34,9 +34,9 @@ CI (`.github/workflows/ci.yml`) runs lint, the tests with coverage, and a contai
 
 ## Browser check
 
-`scripts/browser_check.py` drives the main flow in a real Chromium using only the keyboard. It covers the skip link, opening the top disputed incident, a deterministic run, a replay with the confirmation set to approved, the comparison, an analyst decision, the evidence pack download and the benchmark page. It then reaches the network, analytics, monitoring and backtest pages from the navigation, changes the analytics range, opens a chart's table view, and runs a backtest with a changed threshold. It records every request and fails if any leaves the app's origin or if the console logs an error. It needs Playwright, so it is not part of `pytest`. See [handoff.md](handoff.md#browser-check-added-at-milestone-4) for running it from the Playwright Docker image.
+`scripts/browser_check.py` drives the main flow in a real browser using only the keyboard: Chromium by default, or Firefox or WebKit with `BROWSER=firefox` or `BROWSER=webkit`. It covers the skip link, opening the top disputed incident, a deterministic run, a replay with the confirmation set to approved, the comparison, an analyst decision, the evidence pack download and the benchmark page. It then reaches the network, analytics, monitoring and backtest pages from the navigation, changes the analytics range, opens a chart's table view, and runs a backtest with a changed threshold. It records every request and fails if any leaves the app's origin or if the console logs an error. On every page it also checks the DOM for accessibility: each control has an accessible name, there is one `h1`, a `main` landmark and a page language, and every chart is labelled. That is not a screen-reader test. Screenshots are taken in Chromium only, because WebKit's screenshot code injects a stylesheet that the app's CSP refuses and logs. It needs Playwright, so it is not part of `pytest`. See [handoff.md](handoff.md#browser-check-added-at-milestone-4) for running it from the Playwright Docker image.
 
-Last result (2026-12-16, server): all steps passed, 28 requests, none outside the origin, no console errors.
+Last result (2026-12-23, server): all 12 steps passed in Chromium, Firefox and WebKit, 49 requests each, none outside the origin, no console errors, and no accessibility problems on 11 pages.
 
 ## Docker check
 
@@ -47,7 +47,7 @@ docker compose restart && curl -s 127.0.0.1:8000/healthz
 docker compose down -v   # removes the test container and volume
 ```
 
-Docker on the server is for tests only; the deployment itself is run by Dokploy. Always finish with `down -v`.
+Docker on the server is for tests only; running it as a service is optional and described in [deployment.md](deployment.md). Always finish with `down -v`.
 
 Last result (2026-12-16, server, Docker 29.10.1): the image built. The first start seeded and trained, the container became healthy in about 20 s, and an unknown Host header got 400. An investigation and an export inside the read-only container succeeded, and the run was still there after a restart without reseeding.
 

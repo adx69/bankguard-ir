@@ -13,24 +13,11 @@ A bank analyst faces a disputed payment and a pile of noisy login, device and pa
 
 All data is synthetic, from a fictional bank. There are no bank integrations, account changes, payment actions or automated containment. Every investigation tool is read-only.
 
-## Highlights
-
-- **A language model that cannot decide.** An optional local model may only choose the next evidence check from enumerated IDs. It cannot write SQL, name tools, score, or override a contract. One budget per run (3 model calls, 2 evidence bundles, 10 queries, 30 s) is enforced in code and shared by retries and fallback. Every failure falls back to deterministic checks, and the run is labelled with the mode it actually used and why.
-- **Evidence contracts and typed claims.** Each explanation is a machine-readable contract of required observations and contradicting signals. Each finding is a typed predicate that is checked against the records it cites. A fabricated, out-of-case or altered citation is rejected, and citations are rechecked before every export.
-- **Explainable ranking.** The 0–100 priority score is not a probability. It shows each factor's points, maximum and reason, the deductions, and the factors that held it back from scoring higher. An Isolation Forest trained on an earlier benign period feeds one capped factor, and its threshold is frozen on validation data without labels.
-- **Leakage controls you can test.** Features use only records that occurred before the event and had already arrived. Simulation truth is fenced off, and a test parses every import to prove the application never reads it.
-- **Guarded correlation.** A weighted NetworkX graph joins alerts by exact payment or session links and corroborated overlap, while down-weighting common hubs. An IP address alone never joins incidents, and refused merges are kept with their reasons.
-- **Payment rings.** A prior-only fan-in rule flags a first payment to a payee new to the bank that several other customers just started paying. Louvain communities over customers, new payees and shared devices separate a mule ring from a newly opened shop, and each incident shows its neighbourhood as an inline SVG graph with a table equivalent.
-- **Learned models that only advise.** A logistic scorecard trained on eight separate synthetic worlds sits beside the points score as a second opinion, split into per-feature contributions. A decision-tree check-picker chooses which checks to open under the same contracts and budget. Both switch themselves off when the rules or contracts they were trained for change, and a stress world with stealthier attackers tests how far they generalise. An optional Colab notebook fine-tunes a small open model for the same role ([training](docs/training.md)).
-- **Monitoring, backtesting and analytics.** PSI drift against the anomaly model's reference period, rule backtests that rerun detection in memory and save nothing, and an operations dashboard. All are server-rendered SVG with a table view under every chart.
-- **Replay and comparison.** Re-run a case with one confirmation record changed. Both runs are kept and can be compared side by side.
-- **Evidence pack.** A playbook drawn from a versioned fictional policy, in which every step links to a policy section and a finding. It ships with the timeline, findings, entities, audit trail and a checksum manifest.
-- **Security by construction.** Read-only parameterised queries, strict CSP, host and origin checks, a form token, loopback binding, and a test that runs the whole pipeline with the network blocked. See the [threat model](docs/threat-model.md).
-- **Honest evaluation.** 200 held-out cases and 17 hand-authored cases in matched families. Unavailable measurements are shown as unavailable, never as zero, and every class of miss is explained in the [failure analysis](docs/failure-analysis.md).
-
 ## Results
 
 <!-- results:start -->
+
+**Measured on a 4-CPU server with no GPU** (the whole benchmark, including every local-model run).
 
 | Measure | Result | Basis |
 |---|---|---|
@@ -45,15 +32,63 @@ All data is synthetic, from a fictional bank. There are no bank integrations, ac
 | Check-picker macro F1, fixed order → learned tree | 0.920 → 0.923 | the tree only picks which checks to open; contracts decide |
 | Stress test macro F1, fixed order → learned tree | 0.942 → 0.928 | same unseen world; shows whether its choices carry over |
 | Grouping pairwise precision / recall | 0.997 / 1.000 | 0 incidents mix customers |
-| Latency p50 / p95 | 24 ms / 65 ms | per investigation on CPU, limit 30 s |
+| Latency p50 / p95 | 22 ms / 52 ms | per investigation on CPU, limit 30 s |
 | Hand-authored cases | 15 / 17 | misses are documented limitations |
-| Local-model agent | unavailable | no model on the build machine; never reported as zero |
+| Local-model agent macro F1 | 0.921 | 200 of 200 runs chose every check, fallback rate 0.000, p50 10.3 s per run on CPU; contracts decide |
 
 <sub>Generated by `bankguard benchmark` on 2026-12-23: profile `benchmark`, seed 7, 4 CPUs, no GPU. Full tables: [benchmarks/results/benchmark.md](benchmarks/results/benchmark.md).</sub>
+
+**Fine-tuned model, scored on a Colab GPU (T4)** (`planner-qwen05-r16-e2`).
+
+| Decision | Fine-tuned model | Fixed order | Examples |
+|---|---|---|---|
+| First check | 1.000 | 1.000 | 209 |
+| Second check, or stop | 0.924 | 0.908 | 184 |
+| Conclusion, held-out worlds | 0.986 | not applicable | 207 |
+| Conclusion, 45 finding sets never seen in training | 0.892 | not applicable | 176 |
+
+<sub>How: LoRA fine-tune of `Qwen/Qwen2.5-0.5B-Instruct` on the training worlds (26 min of training on the T4), then greedy decoding on decisions from held-out worlds 1007, 1008 and on held-out finding sets. A match is the oracle's exact choice; for conclusions, the contract's outcome and cited findings. These score single decisions on a GPU; the CPU table above scores whole investigations. Source: [benchmarks/results/colab/planner-qwen05-r16-e2.json](benchmarks/results/colab/planner-qwen05-r16-e2.json).</sub>
 
 <!-- results:end -->
 
 These figures describe a simulator written by the same team as the contracts, so agreement is partly by design; they say nothing about real fraud rates. The table above is rewritten by `bankguard benchmark` from `benchmarks/results/benchmark.json` and is never edited by hand.
+
+## Data
+
+All data is synthetic. A seeded simulator plays a fictional Indian bank for a month: customers log in, enrol devices and pay payees. Some accounts are taken over, some payments settle twice, mule payees collect from several customers, and some customers dispute payments. It writes four source files, each in its own format, with duplicate lines, late arrivals and malformed rows. The truth about which activity was an attack is kept in a separate folder that only the evaluation code reads.
+
+<!-- data:start -->
+
+| Source | Lines | Accepted | Duplicates skipped | Quarantined |
+|---|---|---|---|---|
+| Logins and failed logins (`auth`) | 34,271 | 33,853 | 347 | 71 |
+| Device enrolments (`device`) | 204 | 202 | 2 | 0 |
+| Payment lifecycle entries (`payment`) | 52,553 | 51,938 | 524 | 91 |
+| Customer disputes (`dispute`) | 291 | 288 | 3 | 0 |
+
+Pipeline: 87,319 source lines → 86,281 events → 2,570 alerts (2,309 after collapsing repeats) → 1,612 incidents, 260 with a disputed payment.
+
+| Period | Dates | Used for |
+|---|---|---|
+| Reference | 2026-03-01 to 2026-03-15 | anomaly model training; no attacks |
+| Validation | 2026-03-15 to 2026-03-20 | frozen threshold, 60 disputed cases |
+| Test | 2026-03-20 to 2026-03-30 | 200 held-out disputed cases |
+
+Training data for the learned models: 8 separate worlds (seeds 1001-1008), 8,531 incidents (1,505 positive) for the scorecard and 3,839 oracle check choices for the tree (dataset-1.1.0). The benchmark seed 7 is never trained on.
+
+<sub>Generated by `bankguard benchmark` from the `benchmark` profile, seed 7.</sub>
+
+<!-- data:end -->
+
+One login record as the importer receives it:
+
+```json
+{"rid": "AU-73c9472c59", "collected_at": "2026-03-01T00:45:43+05:30", "ts": "2026-03-01T00:45:24+05:30", "tz": "Asia/Kolkata",
+ "evt": "LOGIN", "outcome": "SUCCESS", "cust": "CUST-4972e6cc3a", "sess": "SES-cda13475fe", "dev": "DEV-4c5c90a958",
+ "ip": "10.153.253.225", "host": "netbank-01", "method": "password_otp"}
+```
+
+Every field of every source, and the tables they are stored in, is described in the [data dictionary](docs/data-dictionary.md).
 
 ## Screenshots
 
@@ -67,7 +102,7 @@ These figures describe a simulator written by the same team as the contracts, so
 | **Model monitoring: PSI drift and model cards** | **Benchmark: every model against its baseline** |
 | ![Monitoring](docs/images/monitoring.png) | ![Benchmark](docs/images/benchmark.png) |
 
-## Quick start
+## Run it
 
 Needs [uv](https://docs.astral.sh/uv/) and about 250 MB of disk for dependencies. uv fetches Python 3.13 if it is missing. No GPU, no network at runtime.
 
@@ -78,20 +113,48 @@ Needs [uv](https://docs.astral.sh/uv/) and about 250 MB of disk for dependencies
 | Train the anomaly model and rescore | `uv run bankguard train` |
 | Web interface on http://127.0.0.1:8000/ | `uv run bankguard demo` |
 | Tests | `uv run pytest -q` |
-| Benchmark (about 2 minutes, writes `benchmarks/results/`) | `uv run bankguard benchmark` |
+| Benchmark (about 4 minutes, writes `benchmarks/results/`) | `uv run bankguard benchmark` |
 | Evidence pack for a run or an incident's latest run | `uv run bankguard export <run_… or inc_…>` |
 
 Also on the command line: `uv run bankguard incidents --disputed` and `uv run bankguard investigate <incident> [--replay-confirmation approved|denied|removed] [--agent]`. With Make: `make setup seed train demo test benchmark`.
 
 **First URL to open:** http://127.0.0.1:8000/. On a remote server, tunnel it with `ssh -L 8000:127.0.0.1:8000 <server>`.
 
-## 90-second demo
+### 90-second demo
 
 1. **Queue (15 s).** Open http://127.0.0.1:8000/. The stage counts run from source lines to incidents: duplicates skipped, rows quarantined, alerts collapsed. Tick *Disputed only* and apply. The top incident is a ₹49,999.00 payment at 02:13 IST.
 2. **Workspace (20 s).** Open it. Under *Score breakdown*, each factor shows its points, its maximum and why; *Why not higher?* lists the gaps. Under *Entities and links*, a colleague who used the same office IP stays a separate incident. Open the dispute record in the timeline: the complaint contains a script tag and a prompt injection, shown as inert text.
 3. **Investigate (20 s).** Press *Run investigation*. Three explanations are tested against fixed contracts using two evidence bundles and no model. The run concludes *Evidence supports: possible unauthorized use. A person must make the decision.* Every finding cites event IDs; the trace and query log show what ran.
 4. **Replay (15 s).** Set *Customer confirmation* to *Replay: changed to approved* and run again. The outcome turns inconclusive and the contradiction is named. Open *Compare the original run with a replay*: both runs are kept side by side.
 5. **Decide and export (20 s).** Record a decision such as *Request more evidence*, with a reason. Then *Export evidence pack*: a zip with timeline, findings, entities, audit, playbook (Markdown and JSON) and a manifest of checksums.
+
+## Train it
+
+Everything runs on a CPU except the optional fine-tune, which uses a free Colab GPU. The shipped models in `src/bankguard/config/models/` were made with these steps, so this is only needed to reproduce or change them.
+
+| Step | Command | Runs on |
+|---|---|---|
+| 1. Build training data from 8 separate synthetic worlds | `uv run bankguard dataset` | CPU, about 13 min |
+| 2. Train the learned scorecard (logistic, second-opinion risk) | `uv run bankguard train-ranker` | CPU, under a minute |
+| 3. Train the learned check-picker (decision tree) | `uv run bankguard train-planner` | CPU, under a minute |
+| 4. Optional: fine-tune a small language model as a check-picker | [`training/colab_planner_lora.ipynb`](training/colab_planner_lora.ipynb) | Colab T4 GPU |
+| 5. Optional: run the fine-tuned model locally through Ollama | see below | CPU |
+| 6. Measure everything against the baselines | `uv run bankguard benchmark` | CPU, about 4 min; about 40 min with the local model |
+
+Use the decision tree in an investigation with `uv run bankguard investigate <incident> --learned`, or pick it in the workspace. To run the fine-tuned model (step 5), export it from Colab as GGUF (the notebook does this), then serve it on loopback:
+
+```bash
+training/drive.sh pull-model planner-qwen05-r16-e2      # or copy model.gguf and Modelfile from Colab by hand
+docker run -d --rm --name bankguard-ollama-test -p 127.0.0.1:11434:11434 \
+  -v "$PWD/var/models/planner-qwen05-r16-e2:/models:ro" ollama/ollama
+docker exec bankguard-ollama-test sh -c 'cd /models && ollama create planner-qwen05-r16-e2 -f Modelfile'
+BANKGUARD_OLLAMA_MODEL=planner-qwen05-r16-e2 uv run bankguard investigate <incident> --agent
+docker stop bankguard-ollama-test
+```
+
+Only loopback model endpoints are accepted, and the app never downloads a model by itself.
+
+**On a slow CPU.** Each model answer must arrive within 12 seconds and each run within 30. A run that misses either falls back to the deterministic checks and is labelled as a fallback, so a slow machine gives slower, more cautious results, never wrong ones. The CPU table above shows what this server achieved; the GPU table shows the fine-tuned model's own decisions, scored on the Colab T4 where it was trained. Full detail: [docs/training.md](docs/training.md).
 
 ## How it works
 
@@ -124,6 +187,21 @@ flowchart LR
 
 One Python application: the CLI and the web interface call the same services over one SQLite file. Design detail is in [docs/architecture.md](docs/architecture.md) and the [decision records](docs/adr/).
 
+## Highlights
+
+- **A language model that cannot decide.** An optional local model may only choose the next evidence check from enumerated IDs. It cannot write SQL, name tools, score, or override a contract. One budget per run (3 model calls, 2 evidence bundles, 10 queries, 30 s) is enforced in code and shared by retries and fallback. Every failure falls back to deterministic checks, and the run is labelled with the mode it actually used and why.
+- **Evidence contracts and typed claims.** Each explanation is a machine-readable contract of required observations and contradicting signals. Each finding is a typed predicate that is checked against the records it cites. A fabricated, out-of-case or altered citation is rejected, and citations are rechecked before every export.
+- **Explainable ranking.** The 0–100 priority score is not a probability. It shows each factor's points, maximum and reason, the deductions, and the factors that held it back from scoring higher. An Isolation Forest trained on an earlier benign period feeds one capped factor, and its threshold is frozen on validation data without labels.
+- **Leakage controls you can test.** Features use only records that occurred before the event and had already arrived. Simulation truth is fenced off, and a test parses every import to prove the application never reads it.
+- **Guarded correlation.** A weighted NetworkX graph joins alerts by exact payment or session links and corroborated overlap, while down-weighting common hubs. An IP address alone never joins incidents, and refused merges are kept with their reasons.
+- **Payment rings.** A prior-only fan-in rule flags a first payment to a payee new to the bank that several other customers just started paying. Louvain communities over customers, new payees and shared devices separate a mule ring from a newly opened shop, and each incident shows its neighbourhood as an inline SVG graph with a table equivalent.
+- **Learned models that only advise.** A logistic scorecard trained on eight separate synthetic worlds sits beside the points score as a second opinion, split into per-feature contributions. A decision-tree check-picker chooses which checks to open under the same contracts and budget. Both switch themselves off when the rules or contracts they were trained for change, and a stress world with stealthier attackers tests how far they generalise. An optional Colab notebook fine-tunes a small open model for the same role ([training](docs/training.md)).
+- **Monitoring, backtesting and analytics.** PSI drift against the anomaly model's reference period, rule backtests that rerun detection in memory and save nothing, and an operations dashboard. All are server-rendered SVG with a table view under every chart.
+- **Replay and comparison.** Re-run a case with one confirmation record changed. Both runs are kept and can be compared side by side.
+- **Evidence pack.** A playbook drawn from a versioned fictional policy, in which every step links to a policy section and a finding. It ships with the timeline, findings, entities, audit trail and a checksum manifest.
+- **Security by construction.** Read-only parameterised queries, strict CSP, host and origin checks, a form token, loopback binding, and a test that runs the whole pipeline with the network blocked. See the [threat model](docs/threat-model.md).
+- **Honest evaluation.** 200 held-out cases and 17 hand-authored cases in matched families. Unavailable measurements are shown as unavailable, never as zero, and every class of miss is explained in the [failure analysis](docs/failure-analysis.md).
+
 ## Tech stack
 
 Python 3.13 · FastAPI with server-rendered Jinja2 · SQLite (WAL) · Pydantic · pandas · scikit-learn (Isolation Forest, logistic scorecard, decision tree) · NetworkX (weighted graph, Louvain) · pytest with xdist · ruff · uv · Docker · optional Ollama on loopback. Optional training on a Colab GPU (LoRA with PEFT), synced with rclone. No frontend build, no vector database, no GPU at runtime.
@@ -154,31 +232,6 @@ benchmarks/      committed benchmark results
 docs/            architecture, ADRs, threat model, data dictionary, failure analysis, testing
 ```
 
-## Deployment (Docker, Dokploy)
-
-The intended deployment is a private [Dokploy](https://dokploy.com/) **Docker Compose** application that points at this repository's `compose.yaml`. Dokploy builds and runs it; nothing needs to be started by hand on the server.
-
-- **What it runs:** one CPU-only service. The first start seeds and trains the demo data into the `bankguard-data` volume, which persists across restarts and redeploys. It runs as a non-root user with a read-only root filesystem.
-- **Reaching it:** either keep the `127.0.0.1:8000` port mapping and tunnel with `ssh -L 8000:127.0.0.1:8000 <server>`, or add a domain in Dokploy for service `bankguard`, container port `8000`, and remove the `ports` lines.
-- **Hostname:** if you use a domain, set `BANKGUARD_ALLOWED_HOSTS` in Dokploy's environment to `127.0.0.1,localhost,<your domain>`. Requests for any other Host are refused.
-- **Access control:** there is no login. Keep the domain private, behind your own access control. Never publish it to the internet.
-- **Network:** building needs network access once, for the base image and pinned wheels; running needs none. No model weights are included or downloaded.
-
-To try the image locally for a test: `docker compose up -d --build`, then `docker compose down -v` to remove it and its volume.
-
-## Optional local model
-
-Agent mode lets a local [Ollama](https://ollama.com/) model choose which evidence checks to run. Preparing a model is a separate, one-time step that the app never does by itself:
-
-```bash
-ollama pull <model>
-BANKGUARD_OLLAMA_MODEL=<model> uv run bankguard investigate <incident> --agent
-```
-
-Only loopback endpoints are accepted. With no model, an agent request falls back to deterministic checks and is labelled as fallback, with the reason.
-
-The learned check-picker needs no model server: `uv run bankguard investigate <incident> --learned`, or choose it in the workspace. To fine-tune a small open model for the same role on a free Colab GPU and check its speed on your CPU, follow [docs/training.md](docs/training.md).
-
 ## Hardware
 
 Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
@@ -189,6 +242,7 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 | `benchmark` (86 000 events, 200 investigations × 2 modes, plus the stress world) | about 4 min | about 1.1 GB |
 | `dataset`, 8 worlds, 2 workers | about 13 min | |
 | `train-ranker` and `train-planner` | under a minute each | |
+| `benchmark` with the fine-tuned local model through Ollama (200 agent runs) | about 40 min | |
 | One deterministic investigation | tens of milliseconds | |
 
 ## Documentation
@@ -197,10 +251,11 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 |---|---|
 | [Architecture](docs/architecture.md) | Packages, time and leakage rules, investigation states, trust boundaries |
 | [Threat model](docs/threat-model.md) | Assets, boundaries, 19 threats and the code or test that enforces each control |
-| [Decision records](docs/adr/) | State machine, label-free threshold, SQLite and server rendering, playbook links, benchmark design, learned models and read-only analytics |
+| [Decision records](docs/adr/) | State machine, label-free threshold, SQLite and server rendering, playbook links, benchmark design, learned models and read-only analytics, contract-labelled conclusions, plain JSON mode for the local model |
 | [Data dictionary](docs/data-dictionary.md) | Source fields, stored tables, evidence pack files |
 | [Failure analysis](docs/failure-analysis.md) | Every class of benchmark miss and why it happens |
 | [Training](docs/training.md) | Datasets, the learned scorecard and check-picker, the optional Colab fine-tune and CPU latency check |
+| [Deployment](docs/deployment.md) | Optional: running it as a private Docker Compose service |
 | [Testing](docs/testing.md) | What the tests cover, the browser check, the Docker check |
 | [Benchmark results](benchmarks/results/benchmark.md) | Full generated tables, machine, seed and versions |
 
@@ -211,11 +266,16 @@ Measured on a 4-CPU, 7.7 GiB Linux server with no GPU:
 - **Coercion is invisible.** A takeover in which the customer is tricked into approving both the device and the payment looks legitimate to this system. It is reported as a miss.
 - **Two bundles per run.** A deciding record in a third evidence bundle is not reached; the run abstains and names what it did not check.
 - **Record loss means abstention.** Expected outcomes are fixed before random record loss, so a correct abstention after loss is counted as a miss.
-- **Local model untested on a real model.** It has been exercised only with labelled fake adapters.
+- **The local model is small and slow on a CPU.** A 0.5B model fine-tuned on synthetic decisions takes about 10 s per investigation on a 4-CPU server, against milliseconds for the deterministic checks. Its outcomes come from the contracts, so it changes which checks run, not what is concluded.
 - **Learned models learn this simulator.** The scorecard scores near 1.0 on held-out worlds because the simulator is easy to learn. That is not evidence of real-world skill, and the stress test shows what is lost when attackers change their habits.
 - **No login, one analyst.** Decisions are local records. There is no multi-user concurrency control.
 - **Checksums are not signatures.** The evidence pack detects accidental change only. It is not tamper-proof and carries no regulatory certification.
 - **The policy is fictional.** The response policy is written for the simulation and is not legal or regulatory guidance.
+
+## Licence
+
+No licence is granted. All rights reserved: the code is public to read, but copying, changing or redistributing it
+needs the authors' permission.
 
 ## Authors
 

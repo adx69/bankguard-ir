@@ -78,4 +78,6 @@ docker run --rm --network host -v $PWD/scripts:/s:ro -v /tmp/bg-out:/out --user 
   sh -c "pip install -q --user playwright==1.66.1; python /s/browser_check.py http://127.0.0.1:8765 /out"
 ```
 
+Add `-e BROWSER=firefox` or `-e BROWSER=webkit` to the `docker run` line to use those engines; the image ships all three.
+
 It writes screenshots and `browser-check.json` (every request, and any that left the origin) to the output folder.
