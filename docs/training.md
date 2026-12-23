@@ -63,8 +63,6 @@ Outputs:
   fixed order's rate, and `Conclude_unseen_sets`: conclusions on the held-out finding sets, with any misses
   listed by set.
 - `50_models/finetuned/<run>/`: `model.gguf` (q8_0), `Modelfile` and `card.json`.
-- `60_results/<run>/benchmark/`: only if you run the optional last section. That is a full benchmark with
-  the model on the GPU; keep it apart from the CPU results in the repository.
 
 ## 4. Check the fine-tuned model's speed on this CPU
 
@@ -110,6 +108,13 @@ median and 7.9 s at most, so on this CPU the 8 s per-call limit is tight.
 21 agent runs and 1 fallback, where a conclusion call passed 12 s. Every conclusion matched the contract. The
 server was slower during these passes: 10 of the 22 runs had a call over 8 s, so the old limit would have sent
 about half of them to the fallback. The longest run took 23.7 s of its 30 s.
+
+The full benchmark with `e2` then ran on the same server. The first attempt scored far below the fixed order
+because the client passed Ollama a JSON schema, and Ollama's grammar puts the keys in alphabetical order. That
+made the model write the check before the explanation, the reverse of its training. With plain JSON mode and the
+app's own validation ([ADR-0008](adr/0008-plain-json-mode-for-the-local-model.md)), all 200 runs were true agent
+runs with no fallbacks, and the outcomes matched the fixed order's. The figures are in
+[benchmark.md](../benchmarks/results/benchmark.md). The Colab scores are kept in `benchmarks/results/colab/`.
 
 ## What to expect
 

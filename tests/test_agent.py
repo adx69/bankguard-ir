@@ -144,7 +144,7 @@ def test_http_client_talks_to_a_fake_endpoint(case):
     finally:
         server.shutdown()
     assert run.mode_actual == "local_agent" and len(seen) == 3
-    assert seen[0]["format"]["additionalProperties"] is False and seen[0]["stream"] is False
+    assert seen[0]["format"] == "json" and seen[0]["stream"] is False  # the schema is enforced by validation instead
 
 
 def test_slow_drip_cannot_outlive_the_timeout():

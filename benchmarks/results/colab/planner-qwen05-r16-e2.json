@@ -1,0 +1,85 @@
+{
+ "run": "planner-qwen05-r16-e2",
+ "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dataset": "dataset-1.1.0-benchmark-1001-1008",
+ "held_out_seeds": [
+  1007,
+  1008
+ ],
+ "examples": 776,
+ "unseen_sets": 45,
+ "Plan": {
+  "n": 209,
+  "valid": 1.0,
+  "matches_oracle": 1.0,
+  "fixed_order_matches_oracle": 1.0
+ },
+ "Assess": {
+  "n": 184,
+  "valid": 1.0,
+  "matches_oracle": 0.9239,
+  "fixed_order_matches_oracle": 0.9076
+ },
+ "Conclude": {
+  "n": 207,
+  "valid": 1.0,
+  "matches_oracle": 0.9855,
+  "fixed_order_matches_oracle": null
+ },
+ "Conclude_unseen_sets": {
+  "n": 176,
+  "valid": 1.0,
+  "matches_oracle": 0.892,
+  "fixed_order_matches_oracle": null
+ },
+ "unseen_set_misses": [
+  "customer_approved_payment|device_known_before|dispute_not_recognised|enrolment_strong_in_session",
+  "customer_denied_payment|device_known_before|dispute_not_recognised|enrolment_strong_in_session",
+  "device_known_before|device_linked_to_other_disputes|dispute_not_recognised|enrolment_weak_in_session",
+  "device_known_before|device_linked_to_other_disputes|dispute_not_recognised|failed_logins_before_login",
+  "device_known_before|dispute_duplicate_charge|enrolment_weak_in_session|failed_logins_before_login|session_address_changed",
+  "device_known_before|dispute_not_recognised|failed_logins_before_login|payee_linked_to_other_disputes",
+  "device_linked_to_other_disputes|dispute_not_recognised|failed_logins_before_login|login_on_unseen_device|payee_linked_to_other_disputes|session_address_changed",
+  "device_linked_to_other_disputes|dispute_not_recognised|payee_linked_to_other_disputes"
+ ],
+ "trainer_log": [
+  {
+   "loss": 0.0047,
+   "grad_norm": 0.34270721673965454,
+   "learning_rate": 9.215239456707635e-06,
+   "epoch": 0.8708272859216255,
+   "step": 300
+  },
+  {
+   "eval_loss": 0.0064766667783260345,
+   "eval_runtime": 32.3256,
+   "eval_samples_per_second": 12.374,
+   "eval_steps_per_second": 6.187,
+   "epoch": 0.8708272859216255,
+   "step": 300
+  },
+  {
+   "loss": 0.0068,
+   "grad_norm": 0.14701008796691895,
+   "learning_rate": 2.9754861789324073e-06,
+   "epoch": 0.9288824383164006,
+   "step": 320
+  },
+  {
+   "loss": 0.0044,
+   "grad_norm": 0.298865407705307,
+   "learning_rate": 1.5920769138706438e-07,
+   "epoch": 0.9869375907111756,
+   "step": 340
+  },
+  {
+   "train_runtime": 1550.8038,
+   "train_samples_per_second": 3.554,
+   "train_steps_per_second": 0.222,
+   "total_flos": 7559371297536000.0,
+   "train_loss": 0.031974757721890575,
+   "epoch": 1.0,
+   "step": 345
+  }
+ ]
+}

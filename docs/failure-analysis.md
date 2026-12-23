@@ -53,7 +53,9 @@ Numbers for this section are in [benchmark.md](../benchmarks/results/benchmark.m
 
 ## Local model
 
-No full benchmark has run in agent mode yet, so the benchmark shows agent results as unavailable, not zero.
+The fine-tuned `planner-qwen05-r16-e2` has run the full benchmark on the 4-CPU server through Ollama. Its figures are in [benchmark.md](../benchmarks/results/benchmark.md). It matches the fixed order on outcomes and cites more supporting records, at about 10 s per run instead of milliseconds.
+
+- **Schema-constrained decoding broke the model's choices.** The first full run scored far below the fixed order: the model opened customer confirmation first in all 200 cases and never opened payment lifecycle, so 33 processing errors became inconclusive. The model was not at fault. Ollama turns a JSON schema into a grammar with the keys in alphabetical order, which forced it to write `bundle_id` before `hypothesis_id`, the reverse of its training, so it picked a check before naming what it was testing. In plain JSON mode it matched the oracle on 45 of 45 held-out decisions, against 35 with the schema. The client now asks for plain JSON and validates the reply against the schema itself ([ADR-0008](adr/0008-plain-json-mode-for-the-local-model.md)). The rerun is the one reported.
 
 - **The first fine-tune memorised its conclusions.** `planner-qwen05-r16-e1` scored 100% on held-out worlds but
   failed two of six live demo cases. Both had a customer approval and a weak (SMS-only) enrolment, which rule out
@@ -68,4 +70,6 @@ No full benchmark has run in agent mode yet, so the benchmark shows agent result
   by the contract.
 - **Time on a small CPU.** On the shared 4-CPU server a model call takes 1 to 11 s, depending on load. At the
   first 8 s per-call limit, up to half the runs fell back on a slow spell. At 12 s (`contracts-1.0.1`), 1 run
-  in 22 did. Runs that pass the limit fall back to the deterministic checks, and no run passes 30 s. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
+  in 22 did. Runs that pass the limit fall back to the deterministic checks, and no run passes 30 s. In the full benchmark none of the 200 runs fell back.
+
+The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.

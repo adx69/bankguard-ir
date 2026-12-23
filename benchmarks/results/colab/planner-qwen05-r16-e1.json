@@ -1,0 +1,68 @@
+{
+ "run": "planner-qwen05-r16-e1",
+ "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dataset": "dataset-1.0.0-benchmark-1001-1008",
+ "held_out_seeds": [
+  1007,
+  1008
+ ],
+ "examples": 600,
+ "Plan": {
+  "n": 209,
+  "valid": 1.0,
+  "matches_oracle": 1.0,
+  "fixed_order_matches_oracle": 1.0
+ },
+ "Assess": {
+  "n": 184,
+  "valid": 1.0,
+  "matches_oracle": 0.9348,
+  "fixed_order_matches_oracle": 0.9076
+ },
+ "Conclude": {
+  "n": 207,
+  "valid": 1.0,
+  "matches_oracle": 1.0,
+  "fixed_order_matches_oracle": null
+ },
+ "trainer_log": [
+  {
+   "eval_loss": 0.006690857000648975,
+   "eval_runtime": 30.3223,
+   "eval_samples_per_second": 13.192,
+   "eval_steps_per_second": 6.596,
+   "epoch": 0.7233273056057866,
+   "step": 200
+  },
+  {
+   "loss": 0.005,
+   "grad_norm": 0.08946309238672256,
+   "learning_rate": 2.2236246786624792e-05,
+   "epoch": 0.7956600361663653,
+   "step": 220
+  },
+  {
+   "loss": 0.0066,
+   "grad_norm": 0.11079281568527222,
+   "learning_rate": 9.75830047614117e-06,
+   "epoch": 0.8679927667269439,
+   "step": 240
+  },
+  {
+   "loss": 0.0077,
+   "grad_norm": 0.5739424824714661,
+   "learning_rate": 2.2178556007054872e-06,
+   "epoch": 0.9403254972875226,
+   "step": 260
+  },
+  {
+   "train_runtime": 1156.6547,
+   "train_samples_per_second": 3.825,
+   "train_steps_per_second": 0.239,
+   "total_flos": 5256669486819840.0,
+   "train_loss": 0.0420389773613279,
+   "epoch": 1.0,
+   "step": 277
+  }
+ ]
+}

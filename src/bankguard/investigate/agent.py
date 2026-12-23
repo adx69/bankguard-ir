@@ -91,9 +91,12 @@ class OllamaModel:
         self.host, self.port, self.name = parts.hostname, parts.port or 11434, name
 
     def complete(self, system: str, payload: dict, schema: dict, timeout: float) -> str:
+        # Plain JSON mode, not the schema: Ollama orders a schema's keys alphabetically, which made the model name
+        # a check before the explanation it tests, unlike its training. `ask` still validates the reply against the
+        # schema, and anything else is refused.
         end = time.monotonic() + timeout
         body = json.dumps({
-            "model": self.name, "stream": False, "format": schema,
+            "model": self.name, "stream": False, "format": "json",
             "options": {"temperature": 0, "seed": 7, "num_predict": 300},
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": render_payload(payload)}],

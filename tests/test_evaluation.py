@@ -109,3 +109,22 @@ def test_readme_block_is_regenerated_from_results(small, tmp_path):
     assert f"{result['investigation']['deterministic']['macro_f1']:.3f}" in text
     assert "| Local-model agent | unavailable |" in text
     assert not benchmark.sync_readme(tmp_path / "missing.md", result)
+
+
+def test_readme_data_block_is_regenerated_when_its_markers_exist(small, tmp_path):
+    result, _ = small
+    readme = tmp_path / "README.md"
+    readme.write_text(f"{benchmark.DATA_START}\nSTALE-DATA\n{benchmark.DATA_END}\n{benchmark.README_START}\n{benchmark.README_END}\n")
+    assert benchmark.sync_readme(readme, result)
+    text = readme.read_text()
+    assert "STALE-DATA" not in text and f"{result['stage_counts']['events']:,} events" in text
+    assert all(f"(`{i['source']}`)" in text for i in result["imports"])
+
+
+def test_readme_agent_row_shows_measured_figures_when_a_model_ran(small):
+    result, _ = small
+    det = result["investigation"]["deterministic"]
+    ran = {**result, "investigation": {**result["investigation"], "local_agent": {
+        **det, "modes": {"local_agent": det["cases"] - 1, "fallback": 1}, "fallback_rate": 1 / det["cases"]}}}
+    row = next(line for line in benchmark.readme_block(ran).splitlines() if line.startswith("| Local-model agent"))
+    assert f"| {det['macro_f1']:.3f} |" in row and f"{det['cases'] - 1} of {det['cases']} runs" in row
