@@ -96,6 +96,15 @@ contract-labelled conclusions above and gives each finding in the prompt the exp
 contradicts. The prompt changed, so a model fine-tuned on 1.0.0 (`planner-qwen05-r16-e1`) no longer matches
 the app: train `planner-qwen05-r16-e2` from 1.1.0.
 
+`planner-qwen05-r16-e2` (dataset 1.1.0, T4, 26 min of training; `var/colab-results/planner-qwen05-r16-e2/`):
+every reply was valid. A conclusion counts as a match only when both its outcome and its cited findings equal
+the contract's. It matched on 98.6% of held-out-world conclusions and on 89.2% of the 45 finding sets it never
+saw (8 sets missed, listed in `choice_eval.json`). Check choices were as before: 100% for the first check,
+92.4% for the second (fixed order 90.8%). On the same 11 demo incidents, with the time limits lifted, all 11
+conclusions matched the contract, including the two that `e1` got wrong. With the real limits, 9 finished as
+agent runs and 2 fell back because a first call passed the 8 s limit. The conclusion call took 5.3 s at the
+median and 7.9 s at most, so on this CPU the 8 s per-call limit is tight.
+
 ## What to expect
 
 The fixed check order is already close to the oracle. On the training worlds it reaches the expected outcome

@@ -62,4 +62,9 @@ No full benchmark has run in agent mode yet, so the benchmark shows agent result
   same 19, so the test could not see the gap. The contract overruled the model and the deterministic checks
   finished both runs, as designed. Dataset 1.1.0 labels all 328 reachable sets from the contract, holds some out
   to measure unseen sets, and puts each finding's supported and contradicted explanations in the prompt
-  ([ADR-0007](adr/0007-contract-labelled-conclusions.md)). The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
+  ([ADR-0007](adr/0007-contract-labelled-conclusions.md)). The retrained `e2` matched the contract on all 11
+  demo incidents and on 89.2% of the held-out unseen sets. The sets it still misses are mostly ones where a
+  device seen before appears alongside other session or related-account findings. Any miss is still overruled
+  by the contract.
+- **Time on a small CPU.** On the 4-CPU server, the conclusion call takes about 5 s and has reached 7.9 s,
+  against an 8 s per-call limit. Runs that pass it fall back to the deterministic checks. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
