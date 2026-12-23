@@ -78,6 +78,11 @@ docker stop bankguard-ollama-test      # test only: nothing stays running
 If runs fall back because of time, the model is too slow for this CPU. The deterministic and tree modes
 still work, and the benchmark records fallbacks apart from true agent runs.
 
+First run on the 4-CPU server with no GPU (`planner-qwen05-r16-e1`, six disputed incidents): loading the
+model took 5.7 s and each investigation 7.7-13.4 s. Three finished as agent runs. One fell back on the 8 s
+per-call limit, and two because the model's conclusion disagreed with the evidence contract. A spot check,
+not a benchmark.
+
 ## What to expect
 
 The fixed check order is already close to the oracle. On the training worlds it reaches the expected outcome
