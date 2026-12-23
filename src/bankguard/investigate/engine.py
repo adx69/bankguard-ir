@@ -183,14 +183,8 @@ class Investigation:
     def _ask(self, reply: type, **extra: object):
         allowed = self.budget.spend_model_call()
         started = self.budget.clock()
-        # Codes and predicate names only. Log text, complaint text and customer identifiers never enter a prompt.
-        payload = {
-            "case": {"dispute_reason": self._dispute_reason(), "alerts": self.alert_rules},
-            "hypotheses": [{"hypothesis_id": k, "question": h["question"], "needs": [s["any_of"] for s in h["slots"]],
-                            "contradicted_by": h["contradicting"]} for k, h in self.contract["hypotheses"].items()],
-            "findings": [{"finding_id": f.finding_id, "predicate": f.predicate} for f in self.findings.values()],
-            **extra,
-        }
+        payload = prompt_payload(self.contract, self._dispute_reason(), self.alert_rules,
+                                 list(self.findings.values()), **extra)
         answer = ask(self.model, reply, payload, allowed)
         if self.budget.clock() - started > allowed:
             raise AgentFailure("timeout", "The local model did not answer in time")
@@ -218,12 +212,11 @@ class Investigation:
             if not cited or not p.supports(cited, self.scope):
                 continue
             event_ids = [e.event_id for e in cited]
-            hyps = self.contract["hypotheses"].items()
+            supports, contradicts = roles(self.contract, p.id)
             self.findings[p.id] = Finding(
                 finding_id=ids.finding_id(self.run_id, p.id, event_ids), predicate=p.id,
                 statement=p.statement(cited, self.scope), event_ids=event_ids,
-                supports=[k for k, h in hyps if any(p.id in s["any_of"] for s in h["slots"])],
-                contradicts=[k for k, h in hyps if p.id in h["contradicting"]],
+                supports=supports, contradicts=contradicts,
             )
             added.append(self.findings[p.id].finding_id)
         return added
@@ -323,6 +316,27 @@ class Investigation:
 
     def _step(self, state: State, summary: str, added: list[str] | None = None) -> None:
         self.trace.append(Step(state=state, at_ms=self._ms(), summary=summary, added_findings=added or []))
+
+
+def roles(contract: dict, predicate: str) -> tuple[list[str], list[str]]:
+    """The explanations a finding of this kind helps fill, and the ones it rules out."""
+    hyps = contract["hypotheses"].items()
+    return ([k for k, h in hyps if any(predicate in s["any_of"] for s in h["slots"])],
+            [k for k, h in hyps if predicate in h["contradicting"]])
+
+
+def prompt_payload(contract: dict, dispute_reason: str, alerts: list[str], findings: list[Finding],
+                   **extra: object) -> dict:
+    """What a model sees. Codes and predicate names only: log text, complaint text and customer identifiers never
+    enter a prompt. Training examples are built with this same function, so they cannot drift from live runs."""
+    return {
+        "case": {"dispute_reason": dispute_reason, "alerts": alerts},
+        "hypotheses": [{"hypothesis_id": k, "question": h["question"], "needs": [s["any_of"] for s in h["slots"]],
+                        "contradicted_by": h["contradicting"]} for k, h in contract["hypotheses"].items()],
+        "findings": [{"finding_id": f.finding_id, "predicate": f.predicate, "supports": f.supports,
+                      "contradicts": f.contradicts} for f in findings],
+        **extra,
+    }
 
 
 def evaluate_contracts(contract: dict, findings: list[Finding]) -> list[HypothesisResult]:

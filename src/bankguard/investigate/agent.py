@@ -16,8 +16,10 @@ MAX_REPLY_BYTES = 64_000
 
 SYSTEM = (
     "You help order evidence checks for a disputed payment in a synthetic bank. Choose only from the IDs given. "
-    "Pick the check most likely to separate the explanations. Reply with JSON that matches the schema and nothing else. "
-    "You do not decide the case: fixed evidence contracts do."
+    "Pick the check most likely to separate the explanations. "
+    "To conclude, name the one explanation whose every need has a finding and that no finding contradicts; "
+    "if none or more than one qualifies, the outcome is inconclusive. "
+    "Reply with JSON that matches the schema and nothing else. You do not decide the case: fixed evidence contracts do."
 )
 
 

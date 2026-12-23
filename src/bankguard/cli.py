@@ -168,7 +168,8 @@ def cmd_dataset(args: argparse.Namespace, settings: Settings) -> None:
     manifest = datasets.build(out, seeds, args.profile, args.workers)
     c = manifest["counts"]
     print(f"{c['incidents']} incidents ({c['positive_incidents']} positive), {c['cases']} cases, "
-          f"{c['planner_examples']} planner examples. Fixed order correct on {c['deterministic_correct']}, "
+          f"{c['planner_examples']} planner examples and {c['grid_examples']} contract-labelled conclusions "
+          f"({c['grid_holdout_sets']} of {c['grid_sets']} finding sets held out). Fixed order correct on {c['deterministic_correct']}, "
           f"oracle on {c['oracle_hits']}.\nWrote {out / 'manifest.json'}")
 
 

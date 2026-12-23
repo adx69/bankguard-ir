@@ -2,7 +2,8 @@
 
 Seeds must differ from the benchmark seed, so nothing trained here has seen a benchmark case. The output is plain
 files: incidents.csv for the ranker, planner.jsonl (chat format) for the check-picker, and a manifest with versions
-and checksums so a trained model can say exactly what it learned from.
+and checksums so a trained model can say exactly what it learned from. planner.jsonl holds oracle replays from the
+worlds, then contract-labelled conclusions for every reachable set of findings (see grid.py).
 """
 
 import csv
@@ -22,10 +23,10 @@ from ..core.settings import load_config
 from ..ml.features import FEATURE_VERSION
 from ..ranking import learned
 from ..simulation.generator import GENERATOR_VERSION
-from . import oracle
+from . import grid, oracle
 from .world import build_world
 
-DATASET_VERSION = "dataset-1.0.0"
+DATASET_VERSION = "dataset-1.1.0"  # 1.1: findings carry their roles; contract-labelled conclusions added
 
 
 def parse_seeds(text: str) -> list[int]:
@@ -59,7 +60,7 @@ def _one_world(args: tuple[int, str, str]) -> dict:
                 continue
             found = oracle.label_case(conn, incident, case["payment_ref"], case["expected_outcome"],
                                       frozenset(case["supporting_records"]), w.record_of)
-            meta = {"seed": seed, "case_id": case["case_id"], "scenario": case["scenario"], "split": case["split"],
+            meta = {"source": "oracle_replay", "seed": seed, "case_id": case["case_id"], "scenario": case["scenario"], "split": case["split"],
                     "expected": case["expected_outcome"], "best": found["best"], "hit": found["hit"],
                     "deterministic": found["deterministic"], "deterministic_outcome": found["deterministic_outcome"],
                     "support": len(case["supporting_records"]), "deterministic_cited": found["deterministic_cited"],
@@ -105,10 +106,13 @@ def build(out: Path, seeds: list[int], profile: str = "benchmark", workers: int 
         writer.writeheader()
         for r in results:
             writer.writerows(r["rows"])
+    replays = [e for r in results for e in r["planner"]]
+    concluded = [e for e in replays if e["kind"] == "Conclude"]
+    seen = {grid.key(f["predicate"] for f in e["payload"]["findings"]) for e in concluded}
+    labelled = grid.examples(load_config("contracts"), [e["payload"]["case"] for e in concluded], seen)
     with (out / "planner.jsonl").open("w", encoding="utf-8") as f:
-        for r in results:
-            for example in r["planner"]:
-                f.write(json.dumps(example, ensure_ascii=True) + "\n")
+        for example in replays + labelled:
+            f.write(json.dumps(example, ensure_ascii=True) + "\n")
     with (out / "cases.jsonl").open("w", encoding="utf-8") as f:
         for r in results:
             for case in r["cases"]:
@@ -124,7 +128,9 @@ def build(out: Path, seeds: list[int], profile: str = "benchmark", workers: int 
         "counts": {"incidents": len(rows), "positive_incidents": sum(r["label"] for r in rows),
                    "cases": len(cases), "oracle_hits": sum(c["hit"] for c in cases),
                    "deterministic_correct": sum(c["deterministic_outcome"] == c["expected"] for c in cases),
-                   "planner_examples": sum(len(r["planner"]) for r in results)},
+                   "planner_examples": len(replays), "grid_examples": len(labelled),
+                   "grid_sets": len({e["meta"]["finding_set"] for e in labelled}), "replay_sets": len(seen),
+                   "grid_holdout_sets": len({e["meta"]["finding_set"] for e in labelled if e["meta"]["holdout"]})},
         "machine": {"cpus": os.cpu_count(), "platform": platform.platform(), "workers": workers},
         "seconds_per_world": {str(r["seed"]): r["seconds"] for r in results},
         "files": {p.name: _sha256(p) for p in sorted(out.glob("*")) if p.is_file() and p.name != "manifest.json"},
