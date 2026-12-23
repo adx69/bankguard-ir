@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T10:28:12.839Z",
+  "generated_at": "2026-12-23T13:55:33.701Z",
   "app_version": "0.1.0",
   "profile": "benchmark",
   "seed": 7,
@@ -19,7 +19,7 @@
     "features": "features-1.0.0",
     "rules": "rules-1.1.0",
     "scoring": "score-1.0.0",
-    "contracts": "contracts-1.0.0"
+    "contracts": "contracts-1.0.1"
   },
   "model": {
     "threshold": 0.6242274964584342,
@@ -94,10 +94,10 @@
     "disputed": 260
   },
   "timings": {
-    "generate_and_import_s": 43.18,
-    "train_s": 12.81,
-    "rebuild_with_model_s": 24.11,
-    "stress_test_s": 103.91
+    "generate_and_import_s": 39.39,
+    "train_s": 12.07,
+    "rebuild_with_model_s": 20.97,
+    "stress_test_s": 104.36
   },
   "grouping": {
     "alerts": 2570,
@@ -148,7 +148,7 @@
     },
     "learned": {
       "scorecard_status": "ranker-1.0.0, trained on seeds 1001-1008",
-      "gbdt_status": "trained on dataset-1.0.0-benchmark-1001-1008",
+      "gbdt_status": "trained on dataset-1.1.0-benchmark-1001-1008-contracts-1.0.1",
       "points": {
         "incidents": 720,
         "positives": 147,
@@ -263,8 +263,8 @@
         "deterministic": 200
       },
       "fallback_rate": 0.0,
-      "latency_ms_p50": 24.15,
-      "latency_ms_p95": 67.03,
+      "latency_ms_p50": 23.65,
+      "latency_ms_p95": 65.07,
       "by_scenario": {
         "confirmation_conflict": {
           "cases": 13,
@@ -373,7 +373,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 151.18
+          "latency_ms": 103.02
         },
         {
           "case": "case-9ae70cad0e",
@@ -389,7 +389,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 43.11
+          "latency_ms": 45.77
         },
         {
           "case": "case-a5411974c6",
@@ -405,7 +405,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 30.48
+          "latency_ms": 21.71
         },
         {
           "case": "case-f9cc868fb9",
@@ -421,7 +421,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 40.15
+          "latency_ms": 24.49
         },
         {
           "case": "case-77dd92af4b",
@@ -437,7 +437,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 41.2
+          "latency_ms": 32.81
         },
         {
           "case": "case-30c781c20d",
@@ -453,7 +453,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 28.78
+          "latency_ms": 52.69
         },
         {
           "case": "case-dce0ea22af",
@@ -469,7 +469,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 30.52
+          "latency_ms": 34.5
         },
         {
           "case": "case-52697235c6",
@@ -485,7 +485,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 28.19
+          "latency_ms": 91.93
         },
         {
           "case": "case-3c1b510ed5",
@@ -501,7 +501,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 20.26
+          "latency_ms": 200.87
         },
         {
           "case": "case-7c6047587f",
@@ -517,7 +517,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 15.91
+          "latency_ms": 55.89
         },
         {
           "case": "case-e4c24f5272",
@@ -533,7 +533,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.11
+          "latency_ms": 248.36
         },
         {
           "case": "case-c8d0c054f3",
@@ -549,7 +549,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 24.35
+          "latency_ms": 30.29
         },
         {
           "case": "case-a853c10168",
@@ -565,7 +565,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.68
+          "latency_ms": 25.33
         },
         {
           "case": "case-09a608cb50",
@@ -581,7 +581,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 40.92
+          "latency_ms": 29.72
         },
         {
           "case": "case-52724e7504",
@@ -597,7 +597,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.92
+          "latency_ms": 28.72
         },
         {
           "case": "case-880a18a96b",
@@ -613,7 +613,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.74
+          "latency_ms": 27.43
         },
         {
           "case": "case-bea6ed0a31",
@@ -629,7 +629,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 36.85
+          "latency_ms": 26.33
         },
         {
           "case": "case-0b78a068d1",
@@ -645,7 +645,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 61.49
+          "latency_ms": 33.78
         },
         {
           "case": "case-62c1d6569f",
@@ -661,7 +661,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.78
+          "latency_ms": 25.73
         },
         {
           "case": "case-7d08f4dbdd",
@@ -677,7 +677,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.01
+          "latency_ms": 47.1
         },
         {
           "case": "case-405a0cc9ae",
@@ -693,7 +693,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 15.86
+          "latency_ms": 22.69
         },
         {
           "case": "case-e9aa90bb40",
@@ -709,7 +709,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 26.77
+          "latency_ms": 15.31
         },
         {
           "case": "case-3b702e12d3",
@@ -725,7 +725,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.71
+          "latency_ms": 36.33
         },
         {
           "case": "case-74ff7a628d",
@@ -741,7 +741,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 41.72
+          "latency_ms": 21.16
         },
         {
           "case": "case-4fc29b0c37",
@@ -757,7 +757,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 22.81
+          "latency_ms": 19.17
         },
         {
           "case": "case-8eb6098d26",
@@ -773,7 +773,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 33.49
+          "latency_ms": 23.8
         },
         {
           "case": "case-729c5a5260",
@@ -789,7 +789,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 34.26
+          "latency_ms": 22.1
         },
         {
           "case": "case-c06f091b28",
@@ -805,7 +805,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.45
+          "latency_ms": 25.6
         },
         {
           "case": "case-97bc34a5f9",
@@ -821,7 +821,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 14.99
+          "latency_ms": 17.76
         },
         {
           "case": "case-27e1ffa12c",
@@ -837,7 +837,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.36
+          "latency_ms": 24.26
         },
         {
           "case": "case-58b242f161",
@@ -853,7 +853,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 18.09
+          "latency_ms": 15.28
         },
         {
           "case": "case-3bb7e31000",
@@ -869,7 +869,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.93
+          "latency_ms": 19.73
         },
         {
           "case": "case-37cf8a5b1c",
@@ -885,7 +885,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 41.77
+          "latency_ms": 29.27
         },
         {
           "case": "case-ffa5b9605c",
@@ -901,7 +901,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 34.66
+          "latency_ms": 17.09
         },
         {
           "case": "case-ba144398b8",
@@ -917,7 +917,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.24
+          "latency_ms": 19.26
         },
         {
           "case": "case-8e14682cce",
@@ -933,7 +933,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 14.67
+          "latency_ms": 22.74
         },
         {
           "case": "case-5a50784bf1",
@@ -949,7 +949,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 15.67
+          "latency_ms": 63.14
         },
         {
           "case": "case-f810191405",
@@ -965,7 +965,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.19
+          "latency_ms": 52.12
         },
         {
           "case": "case-99b36d0783",
@@ -981,7 +981,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 20.91
+          "latency_ms": 51.22
         },
         {
           "case": "case-c6c5629c6d",
@@ -997,7 +997,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 24.45
+          "latency_ms": 109.82
         },
         {
           "case": "case-144c57a406",
@@ -1013,7 +1013,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 24.85
+          "latency_ms": 65.07
         },
         {
           "case": "case-21a03bba89",
@@ -1029,7 +1029,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.97
+          "latency_ms": 33.02
         },
         {
           "case": "case-77edc941c9",
@@ -1045,7 +1045,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.87
+          "latency_ms": 44.7
         },
         {
           "case": "case-9ebf114c88",
@@ -1061,7 +1061,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 44.58
+          "latency_ms": 36.52
         },
         {
           "case": "case-1e385e2ef1",
@@ -1077,7 +1077,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 38.89
+          "latency_ms": 37.61
         },
         {
           "case": "case-9e3ec5dfa6",
@@ -1093,7 +1093,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 27.1
+          "latency_ms": 25.58
         },
         {
           "case": "case-0c03834c00",
@@ -1109,7 +1109,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.58
+          "latency_ms": 68.56
         },
         {
           "case": "case-3c0f36c137",
@@ -1125,7 +1125,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 45.18
+          "latency_ms": 195.39
         },
         {
           "case": "case-e2fde68b4f",
@@ -1141,7 +1141,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 44.73
+          "latency_ms": 27.94
         },
         {
           "case": "case-9dda2686e7",
@@ -1157,7 +1157,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.45
+          "latency_ms": 20.93
         },
         {
           "case": "case-58173861fe",
@@ -1173,7 +1173,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.33
+          "latency_ms": 29.3
         },
         {
           "case": "case-ca91c96cae",
@@ -1189,7 +1189,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.59
+          "latency_ms": 29.84
         },
         {
           "case": "case-a5a6567b9a",
@@ -1205,7 +1205,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.67
+          "latency_ms": 80.09
         },
         {
           "case": "case-0967a8d26d",
@@ -1221,7 +1221,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 40.47
+          "latency_ms": 16.77
         },
         {
           "case": "case-0c17e3dee1",
@@ -1237,7 +1237,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 34.01
+          "latency_ms": 18.43
         },
         {
           "case": "case-a32c18b800",
@@ -1253,7 +1253,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 48.89
+          "latency_ms": 24.31
         },
         {
           "case": "case-d882d2d843",
@@ -1269,7 +1269,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 34.31
+          "latency_ms": 18.7
         },
         {
           "case": "case-2b67c64c12",
@@ -1285,7 +1285,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 35.14
+          "latency_ms": 24.28
         },
         {
           "case": "case-d8e4990c8f",
@@ -1301,7 +1301,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 37.22
+          "latency_ms": 23.0
         },
         {
           "case": "case-99dc7f63e6",
@@ -1317,7 +1317,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.91
+          "latency_ms": 21.6
         },
         {
           "case": "case-410d42d4e9",
@@ -1333,7 +1333,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 34.13
+          "latency_ms": 37.23
         },
         {
           "case": "case-17c40c6816",
@@ -1349,7 +1349,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 20.99
+          "latency_ms": 38.12
         },
         {
           "case": "case-c243d6d166",
@@ -1365,7 +1365,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 24.4
+          "latency_ms": 24.37
         },
         {
           "case": "case-015659ab97",
@@ -1381,7 +1381,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 77.13
+          "latency_ms": 34.86
         },
         {
           "case": "case-f27ce3ed00",
@@ -1397,7 +1397,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 25.76
+          "latency_ms": 20.99
         },
         {
           "case": "case-baceef054a",
@@ -1413,7 +1413,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 36.09
+          "latency_ms": 23.35
         },
         {
           "case": "case-3bec32bb14",
@@ -1429,7 +1429,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 52.3
+          "latency_ms": 28.14
         },
         {
           "case": "case-33f3aa4067",
@@ -1445,7 +1445,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 51.16
+          "latency_ms": 19.54
         },
         {
           "case": "case-6189feef17",
@@ -1461,7 +1461,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 38.63
+          "latency_ms": 23.4
         },
         {
           "case": "case-6447e5494e",
@@ -1477,7 +1477,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 30.85
+          "latency_ms": 15.48
         },
         {
           "case": "case-b022149061",
@@ -1493,7 +1493,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 39.51
+          "latency_ms": 20.59
         },
         {
           "case": "case-a19b56be25",
@@ -1509,7 +1509,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 50.26
+          "latency_ms": 24.73
         },
         {
           "case": "case-45d778d705",
@@ -1525,7 +1525,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 82.99
+          "latency_ms": 18.97
         },
         {
           "case": "case-1378c225f9",
@@ -1541,7 +1541,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 53.47
+          "latency_ms": 16.69
         },
         {
           "case": "case-1a18b9fb0b",
@@ -1557,7 +1557,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 72.81
+          "latency_ms": 19.52
         },
         {
           "case": "case-88e24f0914",
@@ -1573,7 +1573,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 65.56
+          "latency_ms": 38.31
         },
         {
           "case": "case-af80a45dea",
@@ -1589,7 +1589,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.21
+          "latency_ms": 18.68
         },
         {
           "case": "case-ab07069596",
@@ -1605,7 +1605,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 40.62
+          "latency_ms": 24.29
         },
         {
           "case": "case-fc2c1811b4",
@@ -1621,7 +1621,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 26.22
+          "latency_ms": 14.17
         },
         {
           "case": "case-9f2ce295ad",
@@ -1637,7 +1637,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 67.03
+          "latency_ms": 18.33
         },
         {
           "case": "case-3997685b4e",
@@ -1653,7 +1653,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 36.87
+          "latency_ms": 31.96
         },
         {
           "case": "case-1aa9776d5d",
@@ -1669,7 +1669,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.38
+          "latency_ms": 16.6
         },
         {
           "case": "case-9c0e5883da",
@@ -1685,7 +1685,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 42.69
+          "latency_ms": 16.21
         },
         {
           "case": "case-ef9279cd8f",
@@ -1701,7 +1701,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 84.84
+          "latency_ms": 21.76
         },
         {
           "case": "case-59e3553d1c",
@@ -1717,7 +1717,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 54.87
+          "latency_ms": 17.23
         },
         {
           "case": "case-03f62c7fbb",
@@ -1733,7 +1733,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 61.41
+          "latency_ms": 23.14
         },
         {
           "case": "case-c4ffe43bbe",
@@ -1749,7 +1749,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 69.72
+          "latency_ms": 19.25
         },
         {
           "case": "case-1b3b7f39c1",
@@ -1765,7 +1765,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 72.08
+          "latency_ms": 38.72
         },
         {
           "case": "case-5c28d2ec57",
@@ -1781,7 +1781,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 34.44
+          "latency_ms": 17.56
         },
         {
           "case": "case-c437739a8a",
@@ -1797,7 +1797,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 30.16
+          "latency_ms": 23.05
         },
         {
           "case": "case-ed1400636a",
@@ -1813,7 +1813,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 17.64
+          "latency_ms": 22.32
         },
         {
           "case": "case-a3dc6b483e",
@@ -1829,7 +1829,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 11.71
+          "latency_ms": 24.07
         },
         {
           "case": "case-c208ff9c72",
@@ -1845,7 +1845,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.19
+          "latency_ms": 18.56
         },
         {
           "case": "case-db6d4f8bff",
@@ -1861,7 +1861,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 33.2
+          "latency_ms": 26.75
         },
         {
           "case": "case-a5dd016335",
@@ -1877,7 +1877,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 16.22
+          "latency_ms": 21.17
         },
         {
           "case": "case-83d7d08206",
@@ -1893,7 +1893,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 22.32
+          "latency_ms": 29.72
         },
         {
           "case": "case-bff9d4fb87",
@@ -1909,7 +1909,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.48
+          "latency_ms": 20.2
         },
         {
           "case": "case-8fcfbd2f34",
@@ -1925,7 +1925,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.27
+          "latency_ms": 19.97
         },
         {
           "case": "case-20ab956570",
@@ -1941,7 +1941,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 29.18
+          "latency_ms": 21.44
         },
         {
           "case": "case-2708115f78",
@@ -1957,7 +1957,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 21.63
+          "latency_ms": 27.16
         },
         {
           "case": "case-e1229fed24",
@@ -1973,7 +1973,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.46
+          "latency_ms": 45.74
         },
         {
           "case": "case-816f3eef80",
@@ -1989,7 +1989,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 23.53
+          "latency_ms": 26.37
         },
         {
           "case": "case-3db82aa2a0",
@@ -2005,7 +2005,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.14
+          "latency_ms": 25.96
         },
         {
           "case": "case-75c9be99d6",
@@ -2021,7 +2021,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 64.14
+          "latency_ms": 46.79
         },
         {
           "case": "case-15127a5068",
@@ -2037,7 +2037,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.63
+          "latency_ms": 50.13
         },
         {
           "case": "case-88d8c260ca",
@@ -2053,7 +2053,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.21
+          "latency_ms": 20.65
         },
         {
           "case": "case-2d6fa42ef4",
@@ -2069,7 +2069,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 37.37
+          "latency_ms": 41.94
         },
         {
           "case": "case-840abf1202",
@@ -2085,7 +2085,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 26.73
+          "latency_ms": 19.83
         },
         {
           "case": "case-c123532afe",
@@ -2101,7 +2101,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 20.83
+          "latency_ms": 22.5
         },
         {
           "case": "case-94e6d64fb5",
@@ -2117,7 +2117,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 29.82
+          "latency_ms": 23.79
         },
         {
           "case": "case-3bcecc3c4f",
@@ -2133,7 +2133,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 32.21
+          "latency_ms": 29.14
         },
         {
           "case": "case-a2c64b6eec",
@@ -2149,7 +2149,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 19.45
+          "latency_ms": 18.67
         },
         {
           "case": "case-eb862ab979",
@@ -2165,7 +2165,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 19.19
+          "latency_ms": 24.56
         },
         {
           "case": "case-f3657e76ed",
@@ -2181,7 +2181,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 29.34
+          "latency_ms": 23.56
         },
         {
           "case": "case-26bd53cabb",
@@ -2197,7 +2197,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 17.94
+          "latency_ms": 18.52
         },
         {
           "case": "case-0e1f614551",
@@ -2213,7 +2213,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 25.31
+          "latency_ms": 19.89
         },
         {
           "case": "case-d7e3b4df9f",
@@ -2229,7 +2229,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 25.07
+          "latency_ms": 20.61
         },
         {
           "case": "case-f4afc71f71",
@@ -2245,7 +2245,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 46.7
+          "latency_ms": 46.75
         },
         {
           "case": "case-fc0fc556a1",
@@ -2261,7 +2261,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.49
+          "latency_ms": 33.47
         },
         {
           "case": "case-7d4613a78d",
@@ -2277,7 +2277,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.78
+          "latency_ms": 24.53
         },
         {
           "case": "case-26f449d5f7",
@@ -2293,7 +2293,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.53
+          "latency_ms": 32.89
         },
         {
           "case": "case-6cafba7854",
@@ -2309,7 +2309,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.5
+          "latency_ms": 23.81
         },
         {
           "case": "case-0b09adcf90",
@@ -2325,7 +2325,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.67
+          "latency_ms": 17.09
         },
         {
           "case": "case-56a9d78853",
@@ -2341,7 +2341,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.37
+          "latency_ms": 24.31
         },
         {
           "case": "case-a7a8ec87d7",
@@ -2357,7 +2357,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 25.67
+          "latency_ms": 32.12
         },
         {
           "case": "case-4b08afd8c0",
@@ -2373,7 +2373,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.06
+          "latency_ms": 20.77
         },
         {
           "case": "case-000f06d2e4",
@@ -2389,7 +2389,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.31
+          "latency_ms": 23.2
         },
         {
           "case": "case-25efdf26eb",
@@ -2405,7 +2405,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.48
+          "latency_ms": 23.49
         },
         {
           "case": "case-a0fe013c0b",
@@ -2421,7 +2421,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 29.03
+          "latency_ms": 25.04
         },
         {
           "case": "case-3f26117156",
@@ -2437,7 +2437,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 39.07
+          "latency_ms": 16.88
         },
         {
           "case": "case-848d9a4139",
@@ -2453,7 +2453,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.94
+          "latency_ms": 16.66
         },
         {
           "case": "case-5c0dfec046",
@@ -2469,7 +2469,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 16.77
+          "latency_ms": 27.35
         },
         {
           "case": "case-12f7fafba8",
@@ -2485,7 +2485,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.15
+          "latency_ms": 19.12
         },
         {
           "case": "case-e6c6f2aaba",
@@ -2501,7 +2501,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 12.77
+          "latency_ms": 15.02
         },
         {
           "case": "case-c77dd26d51",
@@ -2517,7 +2517,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 17.62
+          "latency_ms": 19.07
         },
         {
           "case": "case-b3f4891ae2",
@@ -2533,7 +2533,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.22
+          "latency_ms": 17.9
         },
         {
           "case": "case-a4729735fb",
@@ -2549,7 +2549,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.26
+          "latency_ms": 14.94
         },
         {
           "case": "case-d48dc0f872",
@@ -2565,7 +2565,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.34
+          "latency_ms": 15.24
         },
         {
           "case": "case-674e2d528d",
@@ -2597,7 +2597,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.9
+          "latency_ms": 24.75
         },
         {
           "case": "case-24f2c3e5f3",
@@ -2613,7 +2613,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 25.67
+          "latency_ms": 44.61
         },
         {
           "case": "case-07c1e70610",
@@ -2629,7 +2629,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.13
+          "latency_ms": 28.12
         },
         {
           "case": "case-617b3c2dc4",
@@ -2645,7 +2645,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.96
+          "latency_ms": 50.28
         },
         {
           "case": "case-ee94742df5",
@@ -2661,7 +2661,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.8
+          "latency_ms": 23.38
         },
         {
           "case": "case-f5792c4f2b",
@@ -2677,7 +2677,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 12.69
+          "latency_ms": 19.56
         },
         {
           "case": "case-9304e2c441",
@@ -2693,7 +2693,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 27.12
+          "latency_ms": 33.85
         },
         {
           "case": "case-e22482c59f",
@@ -2709,7 +2709,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.04
+          "latency_ms": 25.91
         },
         {
           "case": "case-3dddb7280d",
@@ -2725,7 +2725,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 26.27
+          "latency_ms": 31.14
         },
         {
           "case": "case-44c1cb4779",
@@ -2741,7 +2741,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 27.38
+          "latency_ms": 19.74
         },
         {
           "case": "case-49b46cfe1b",
@@ -2757,7 +2757,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 24.15
+          "latency_ms": 20.08
         },
         {
           "case": "case-f81f4d7b02",
@@ -2773,7 +2773,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.93
+          "latency_ms": 14.53
         },
         {
           "case": "case-e7d094f029",
@@ -2789,7 +2789,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 35.82
+          "latency_ms": 17.65
         },
         {
           "case": "case-e25d878078",
@@ -2805,7 +2805,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.72
+          "latency_ms": 36.86
         },
         {
           "case": "case-ffef728a8f",
@@ -2821,7 +2821,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 37.79
+          "latency_ms": 16.5
         },
         {
           "case": "case-24d02fd5d5",
@@ -2837,7 +2837,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.21
+          "latency_ms": 15.31
         },
         {
           "case": "case-af1e19d24b",
@@ -2853,7 +2853,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.17
+          "latency_ms": 15.63
         },
         {
           "case": "case-08e14b2486",
@@ -2869,7 +2869,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.82
+          "latency_ms": 19.67
         },
         {
           "case": "case-4fa3102849",
@@ -2885,7 +2885,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.24
+          "latency_ms": 17.3
         },
         {
           "case": "case-3ac4df2b77",
@@ -2901,7 +2901,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 31.76
+          "latency_ms": 12.12
         },
         {
           "case": "case-3023b65906",
@@ -2917,7 +2917,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 15.58
+          "latency_ms": 23.65
         },
         {
           "case": "case-681f1f32ca",
@@ -2933,7 +2933,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.99
+          "latency_ms": 33.83
         },
         {
           "case": "case-a5dfa529ad",
@@ -2949,7 +2949,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.42
+          "latency_ms": 22.45
         },
         {
           "case": "case-f3b9fbbfa4",
@@ -2965,7 +2965,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.26
+          "latency_ms": 20.03
         },
         {
           "case": "case-9d14db624f",
@@ -2981,7 +2981,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.32
+          "latency_ms": 14.92
         },
         {
           "case": "case-5a92019993",
@@ -2997,7 +2997,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 48.73
+          "latency_ms": 15.83
         },
         {
           "case": "case-7618bd57fa",
@@ -3013,7 +3013,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 16.42
+          "latency_ms": 85.81
         },
         {
           "case": "case-78ffcbbfb3",
@@ -3029,7 +3029,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 47.32
+          "latency_ms": 12.35
         },
         {
           "case": "case-b69fda3d82",
@@ -3045,7 +3045,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.48
+          "latency_ms": 15.49
         },
         {
           "case": "case-1a5866d177",
@@ -3061,7 +3061,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.8
+          "latency_ms": 29.27
         },
         {
           "case": "case-36335f2be6",
@@ -3077,7 +3077,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 27.09
+          "latency_ms": 18.26
         },
         {
           "case": "case-6653ccbbe0",
@@ -3093,7 +3093,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 37.94
+          "latency_ms": 10.73
         },
         {
           "case": "case-4f4236e535",
@@ -3109,7 +3109,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 38.53
+          "latency_ms": 19.58
         },
         {
           "case": "case-145de57ea0",
@@ -3125,7 +3125,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 18.7
+          "latency_ms": 37.3
         },
         {
           "case": "case-dd0d43fa05",
@@ -3141,7 +3141,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 18.95
+          "latency_ms": 15.45
         },
         {
           "case": "case-3e3b6a90fa",
@@ -3157,7 +3157,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.31
+          "latency_ms": 17.52
         },
         {
           "case": "case-654a3d6cf0",
@@ -3173,7 +3173,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.13
+          "latency_ms": 19.29
         },
         {
           "case": "case-6c56f70daf",
@@ -3189,7 +3189,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.72
+          "latency_ms": 18.32
         },
         {
           "case": "case-73152e6a9a",
@@ -3205,7 +3205,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 47.8
+          "latency_ms": 24.73
         },
         {
           "case": "case-33432e7333",
@@ -3221,7 +3221,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.11
+          "latency_ms": 15.32
         },
         {
           "case": "case-e3efdc9143",
@@ -3237,7 +3237,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 273.65
+          "latency_ms": 13.93
         },
         {
           "case": "case-86d99fda8a",
@@ -3253,7 +3253,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 120.09
+          "latency_ms": 27.05
         },
         {
           "case": "case-635e8179b1",
@@ -3269,7 +3269,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 17.76
+          "latency_ms": 16.9
         },
         {
           "case": "case-f374ba1a3d",
@@ -3285,7 +3285,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 15.69
+          "latency_ms": 18.45
         },
         {
           "case": "case-11a45a0ee5",
@@ -3301,7 +3301,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 22.74
+          "latency_ms": 23.31
         },
         {
           "case": "case-926e622720",
@@ -3317,7 +3317,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 21.31
+          "latency_ms": 21.37
         },
         {
           "case": "case-9c94d14b83",
@@ -3333,7 +3333,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 15.03
+          "latency_ms": 28.64
         },
         {
           "case": "case-8a9d6f991a",
@@ -3349,7 +3349,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 32.31
+          "latency_ms": 26.34
         },
         {
           "case": "case-dabb09e033",
@@ -3365,7 +3365,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 0,
-          "latency_ms": 20.77
+          "latency_ms": 15.06
         },
         {
           "case": "case-e961abe7bd",
@@ -3381,7 +3381,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 17.83
+          "latency_ms": 13.69
         },
         {
           "case": "case-bfea9cbaa0",
@@ -3397,7 +3397,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.79
+          "latency_ms": 33.2
         },
         {
           "case": "case-5623be04ea",
@@ -3413,7 +3413,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 24.95
+          "latency_ms": 57.44
         },
         {
           "case": "case-c92eb5eaaa",
@@ -3429,7 +3429,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 19.52
+          "latency_ms": 33.76
         },
         {
           "case": "case-27023de14c",
@@ -3445,7 +3445,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.04
+          "latency_ms": 39.08
         },
         {
           "case": "case-c03548949e",
@@ -3461,7 +3461,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 20.32
+          "latency_ms": 173.97
         },
         {
           "case": "case-25ab3e8dfb",
@@ -3477,7 +3477,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 15.31
+          "latency_ms": 51.45
         },
         {
           "case": "case-54d77f0446",
@@ -3493,7 +3493,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 32.34
+          "latency_ms": 25.72
         },
         {
           "case": "case-fbf4fbd800",
@@ -3509,7 +3509,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 31.03
+          "latency_ms": 22.4
         },
         {
           "case": "case-12643c3154",
@@ -3525,7 +3525,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 84.59
+          "latency_ms": 31.4
         },
         {
           "case": "case-632726b224",
@@ -3541,7 +3541,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 27.41
+          "latency_ms": 50.47
         },
         {
           "case": "case-c411765ad1",
@@ -3557,7 +3557,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 0,
-          "latency_ms": 23.43
+          "latency_ms": 20.07
         }
       ]
     },
@@ -3626,8 +3626,8 @@
         "local_agent": 200
       },
       "fallback_rate": 0.0,
-      "latency_ms_p50": 24.53,
-      "latency_ms_p95": 54.01,
+      "latency_ms_p50": 26.41,
+      "latency_ms_p95": 69.01,
       "by_scenario": {
         "confirmation_conflict": {
           "cases": 13,
@@ -3736,7 +3736,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 33.69
+          "latency_ms": 56.0
         },
         {
           "case": "case-9ae70cad0e",
@@ -3752,7 +3752,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 73.3
+          "latency_ms": 27.41
         },
         {
           "case": "case-a5411974c6",
@@ -3768,7 +3768,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 22.45
+          "latency_ms": 20.01
         },
         {
           "case": "case-f9cc868fb9",
@@ -3784,7 +3784,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.01
+          "latency_ms": 69.01
         },
         {
           "case": "case-77dd92af4b",
@@ -3800,7 +3800,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.73
+          "latency_ms": 25.43
         },
         {
           "case": "case-30c781c20d",
@@ -3816,7 +3816,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.79
+          "latency_ms": 17.39
         },
         {
           "case": "case-dce0ea22af",
@@ -3832,7 +3832,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 77.21
+          "latency_ms": 57.41
         },
         {
           "case": "case-52697235c6",
@@ -3848,7 +3848,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.25
+          "latency_ms": 27.11
         },
         {
           "case": "case-3c1b510ed5",
@@ -3864,7 +3864,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 24.14
+          "latency_ms": 19.14
         },
         {
           "case": "case-7c6047587f",
@@ -3880,7 +3880,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 111.9
+          "latency_ms": 31.08
         },
         {
           "case": "case-e4c24f5272",
@@ -3896,7 +3896,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 44.65
+          "latency_ms": 21.97
         },
         {
           "case": "case-c8d0c054f3",
@@ -3912,7 +3912,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.55
+          "latency_ms": 22.01
         },
         {
           "case": "case-a853c10168",
@@ -3928,7 +3928,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 35.75
+          "latency_ms": 24.86
         },
         {
           "case": "case-09a608cb50",
@@ -3944,7 +3944,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 81.37
+          "latency_ms": 30.48
         },
         {
           "case": "case-52724e7504",
@@ -3960,7 +3960,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 35.73
+          "latency_ms": 25.08
         },
         {
           "case": "case-880a18a96b",
@@ -3976,7 +3976,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 53.66
+          "latency_ms": 31.51
         },
         {
           "case": "case-bea6ed0a31",
@@ -3992,7 +3992,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.06
+          "latency_ms": 58.48
         },
         {
           "case": "case-0b78a068d1",
@@ -4008,7 +4008,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 29.25
+          "latency_ms": 19.01
         },
         {
           "case": "case-62c1d6569f",
@@ -4024,7 +4024,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 50.3
+          "latency_ms": 21.64
         },
         {
           "case": "case-7d08f4dbdd",
@@ -4040,7 +4040,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 33.52
+          "latency_ms": 24.56
         },
         {
           "case": "case-405a0cc9ae",
@@ -4056,7 +4056,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 15.72
+          "latency_ms": 24.41
         },
         {
           "case": "case-e9aa90bb40",
@@ -4072,7 +4072,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 30.64
+          "latency_ms": 23.82
         },
         {
           "case": "case-3b702e12d3",
@@ -4088,7 +4088,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.96
+          "latency_ms": 27.64
         },
         {
           "case": "case-74ff7a628d",
@@ -4104,7 +4104,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 26.61
+          "latency_ms": 30.6
         },
         {
           "case": "case-4fc29b0c37",
@@ -4120,7 +4120,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 30.71
+          "latency_ms": 32.4
         },
         {
           "case": "case-8eb6098d26",
@@ -4136,7 +4136,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 36.25
+          "latency_ms": 33.32
         },
         {
           "case": "case-729c5a5260",
@@ -4152,7 +4152,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.7
+          "latency_ms": 27.89
         },
         {
           "case": "case-c06f091b28",
@@ -4168,7 +4168,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 64.8
+          "latency_ms": 57.01
         },
         {
           "case": "case-97bc34a5f9",
@@ -4184,7 +4184,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.22
+          "latency_ms": 41.93
         },
         {
           "case": "case-27e1ffa12c",
@@ -4200,7 +4200,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 52.04
+          "latency_ms": 17.91
         },
         {
           "case": "case-58b242f161",
@@ -4216,7 +4216,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 35.54
+          "latency_ms": 13.16
         },
         {
           "case": "case-3bb7e31000",
@@ -4232,7 +4232,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.15
+          "latency_ms": 55.63
         },
         {
           "case": "case-37cf8a5b1c",
@@ -4248,7 +4248,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 36.37
+          "latency_ms": 161.11
         },
         {
           "case": "case-ffa5b9605c",
@@ -4264,7 +4264,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.0
+          "latency_ms": 28.56
         },
         {
           "case": "case-ba144398b8",
@@ -4280,7 +4280,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.64
+          "latency_ms": 18.98
         },
         {
           "case": "case-8e14682cce",
@@ -4296,7 +4296,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 22.51
+          "latency_ms": 18.13
         },
         {
           "case": "case-5a50784bf1",
@@ -4312,7 +4312,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 63.55
+          "latency_ms": 17.75
         },
         {
           "case": "case-f810191405",
@@ -4328,7 +4328,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 34.03
+          "latency_ms": 27.43
         },
         {
           "case": "case-99b36d0783",
@@ -4344,7 +4344,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 27.33
+          "latency_ms": 25.15
         },
         {
           "case": "case-c6c5629c6d",
@@ -4360,7 +4360,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.58
+          "latency_ms": 37.42
         },
         {
           "case": "case-144c57a406",
@@ -4376,7 +4376,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 25.86
+          "latency_ms": 17.6
         },
         {
           "case": "case-21a03bba89",
@@ -4392,7 +4392,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.38
+          "latency_ms": 16.16
         },
         {
           "case": "case-77edc941c9",
@@ -4408,7 +4408,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.37
+          "latency_ms": 47.79
         },
         {
           "case": "case-9ebf114c88",
@@ -4424,7 +4424,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.03
+          "latency_ms": 18.79
         },
         {
           "case": "case-1e385e2ef1",
@@ -4440,7 +4440,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 37.11
+          "latency_ms": 50.41
         },
         {
           "case": "case-9e3ec5dfa6",
@@ -4456,7 +4456,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.06
+          "latency_ms": 27.32
         },
         {
           "case": "case-0c03834c00",
@@ -4472,7 +4472,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.26
+          "latency_ms": 29.51
         },
         {
           "case": "case-3c0f36c137",
@@ -4488,7 +4488,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.95
+          "latency_ms": 26.52
         },
         {
           "case": "case-e2fde68b4f",
@@ -4504,7 +4504,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 15.88
+          "latency_ms": 18.01
         },
         {
           "case": "case-9dda2686e7",
@@ -4520,7 +4520,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.95
+          "latency_ms": 25.13
         },
         {
           "case": "case-58173861fe",
@@ -4536,7 +4536,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.59
+          "latency_ms": 18.88
         },
         {
           "case": "case-ca91c96cae",
@@ -4552,7 +4552,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 33.91
+          "latency_ms": 57.61
         },
         {
           "case": "case-a5a6567b9a",
@@ -4568,7 +4568,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.74
+          "latency_ms": 25.84
         },
         {
           "case": "case-0967a8d26d",
@@ -4584,7 +4584,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 34.89
+          "latency_ms": 33.85
         },
         {
           "case": "case-0c17e3dee1",
@@ -4600,7 +4600,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 50.6
+          "latency_ms": 28.01
         },
         {
           "case": "case-a32c18b800",
@@ -4616,7 +4616,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.64
+          "latency_ms": 21.62
         },
         {
           "case": "case-d882d2d843",
@@ -4632,7 +4632,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 23.33
+          "latency_ms": 21.93
         },
         {
           "case": "case-2b67c64c12",
@@ -4648,7 +4648,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.41
+          "latency_ms": 22.41
         },
         {
           "case": "case-d8e4990c8f",
@@ -4664,7 +4664,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.87
+          "latency_ms": 24.65
         },
         {
           "case": "case-99dc7f63e6",
@@ -4680,7 +4680,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.93
+          "latency_ms": 18.54
         },
         {
           "case": "case-410d42d4e9",
@@ -4696,7 +4696,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.6
+          "latency_ms": 25.63
         },
         {
           "case": "case-17c40c6816",
@@ -4712,7 +4712,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 24.53
+          "latency_ms": 20.42
         },
         {
           "case": "case-c243d6d166",
@@ -4728,7 +4728,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.34
+          "latency_ms": 24.16
         },
         {
           "case": "case-015659ab97",
@@ -4744,7 +4744,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.79
+          "latency_ms": 19.35
         },
         {
           "case": "case-f27ce3ed00",
@@ -4760,7 +4760,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.21
+          "latency_ms": 21.6
         },
         {
           "case": "case-baceef054a",
@@ -4776,7 +4776,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.62
+          "latency_ms": 16.78
         },
         {
           "case": "case-3bec32bb14",
@@ -4792,7 +4792,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.8
+          "latency_ms": 17.61
         },
         {
           "case": "case-33f3aa4067",
@@ -4808,7 +4808,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.22
+          "latency_ms": 29.2
         },
         {
           "case": "case-6189feef17",
@@ -4824,7 +4824,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.09
+          "latency_ms": 77.81
         },
         {
           "case": "case-6447e5494e",
@@ -4840,7 +4840,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.15
+          "latency_ms": 48.7
         },
         {
           "case": "case-b022149061",
@@ -4856,7 +4856,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.23
+          "latency_ms": 45.39
         },
         {
           "case": "case-a19b56be25",
@@ -4872,7 +4872,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 64.61
+          "latency_ms": 25.87
         },
         {
           "case": "case-45d778d705",
@@ -4888,7 +4888,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 35.99
+          "latency_ms": 23.99
         },
         {
           "case": "case-1378c225f9",
@@ -4904,7 +4904,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.51
+          "latency_ms": 70.95
         },
         {
           "case": "case-1a18b9fb0b",
@@ -4920,7 +4920,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 33.62
+          "latency_ms": 33.02
         },
         {
           "case": "case-88e24f0914",
@@ -4936,7 +4936,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.71
+          "latency_ms": 117.27
         },
         {
           "case": "case-af80a45dea",
@@ -4952,7 +4952,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.84
+          "latency_ms": 26.41
         },
         {
           "case": "case-ab07069596",
@@ -4968,7 +4968,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.67
+          "latency_ms": 32.0
         },
         {
           "case": "case-fc2c1811b4",
@@ -4984,7 +4984,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.47
+          "latency_ms": 27.3
         },
         {
           "case": "case-9f2ce295ad",
@@ -5000,7 +5000,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.49
+          "latency_ms": 31.21
         },
         {
           "case": "case-3997685b4e",
@@ -5016,7 +5016,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.16
+          "latency_ms": 32.81
         },
         {
           "case": "case-1aa9776d5d",
@@ -5032,7 +5032,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.01
+          "latency_ms": 28.17
         },
         {
           "case": "case-9c0e5883da",
@@ -5048,7 +5048,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.52
+          "latency_ms": 24.0
         },
         {
           "case": "case-ef9279cd8f",
@@ -5064,7 +5064,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.98
+          "latency_ms": 33.43
         },
         {
           "case": "case-59e3553d1c",
@@ -5080,7 +5080,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.22
+          "latency_ms": 82.86
         },
         {
           "case": "case-03f62c7fbb",
@@ -5096,7 +5096,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.23
+          "latency_ms": 65.07
         },
         {
           "case": "case-c4ffe43bbe",
@@ -5112,7 +5112,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.54
+          "latency_ms": 80.47
         },
         {
           "case": "case-1b3b7f39c1",
@@ -5128,7 +5128,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 39.05
+          "latency_ms": 17.94
         },
         {
           "case": "case-5c28d2ec57",
@@ -5144,7 +5144,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 90.77
+          "latency_ms": 68.94
         },
         {
           "case": "case-c437739a8a",
@@ -5160,7 +5160,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 47.52
+          "latency_ms": 20.81
         },
         {
           "case": "case-ed1400636a",
@@ -5176,7 +5176,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.59
+          "latency_ms": 22.49
         },
         {
           "case": "case-a3dc6b483e",
@@ -5192,7 +5192,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 54.01
+          "latency_ms": 52.06
         },
         {
           "case": "case-c208ff9c72",
@@ -5208,7 +5208,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.98
+          "latency_ms": 41.61
         },
         {
           "case": "case-db6d4f8bff",
@@ -5224,7 +5224,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 16.13
+          "latency_ms": 16.81
         },
         {
           "case": "case-a5dd016335",
@@ -5240,7 +5240,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 13.63
+          "latency_ms": 28.09
         },
         {
           "case": "case-83d7d08206",
@@ -5256,7 +5256,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 14.25
+          "latency_ms": 38.66
         },
         {
           "case": "case-bff9d4fb87",
@@ -5272,7 +5272,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.21
+          "latency_ms": 20.52
         },
         {
           "case": "case-8fcfbd2f34",
@@ -5288,7 +5288,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 26.27
+          "latency_ms": 27.82
         },
         {
           "case": "case-20ab956570",
@@ -5304,7 +5304,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.74
+          "latency_ms": 16.05
         },
         {
           "case": "case-2708115f78",
@@ -5320,7 +5320,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 21.68
+          "latency_ms": 12.3
         },
         {
           "case": "case-e1229fed24",
@@ -5336,7 +5336,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 32.86
+          "latency_ms": 19.46
         },
         {
           "case": "case-816f3eef80",
@@ -5352,7 +5352,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 22.18
+          "latency_ms": 46.79
         },
         {
           "case": "case-3db82aa2a0",
@@ -5368,7 +5368,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.64
+          "latency_ms": 34.88
         },
         {
           "case": "case-75c9be99d6",
@@ -5384,7 +5384,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.3
+          "latency_ms": 24.77
         },
         {
           "case": "case-15127a5068",
@@ -5400,7 +5400,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 57.8
+          "latency_ms": 54.15
         },
         {
           "case": "case-88d8c260ca",
@@ -5416,7 +5416,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 41.91
+          "latency_ms": 23.12
         },
         {
           "case": "case-2d6fa42ef4",
@@ -5432,7 +5432,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.47
+          "latency_ms": 23.24
         },
         {
           "case": "case-840abf1202",
@@ -5448,7 +5448,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 45.76
+          "latency_ms": 32.42
         },
         {
           "case": "case-c123532afe",
@@ -5464,7 +5464,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 14.7
+          "latency_ms": 26.17
         },
         {
           "case": "case-94e6d64fb5",
@@ -5480,7 +5480,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.87
+          "latency_ms": 31.66
         },
         {
           "case": "case-3bcecc3c4f",
@@ -5496,7 +5496,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 18.28
+          "latency_ms": 16.43
         },
         {
           "case": "case-a2c64b6eec",
@@ -5512,7 +5512,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 19.82
+          "latency_ms": 34.09
         },
         {
           "case": "case-eb862ab979",
@@ -5528,7 +5528,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 16.56
+          "latency_ms": 30.39
         },
         {
           "case": "case-f3657e76ed",
@@ -5544,7 +5544,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.46
+          "latency_ms": 30.56
         },
         {
           "case": "case-26bd53cabb",
@@ -5560,7 +5560,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 17.99
+          "latency_ms": 40.99
         },
         {
           "case": "case-0e1f614551",
@@ -5576,7 +5576,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.57
+          "latency_ms": 30.83
         },
         {
           "case": "case-d7e3b4df9f",
@@ -5592,7 +5592,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 32.62
+          "latency_ms": 39.43
         },
         {
           "case": "case-f4afc71f71",
@@ -5608,7 +5608,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.58
+          "latency_ms": 95.42
         },
         {
           "case": "case-fc0fc556a1",
@@ -5624,7 +5624,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 34.47
+          "latency_ms": 44.29
         },
         {
           "case": "case-7d4613a78d",
@@ -5640,7 +5640,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 44.04
+          "latency_ms": 29.51
         },
         {
           "case": "case-26f449d5f7",
@@ -5656,7 +5656,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 31.57
+          "latency_ms": 46.86
         },
         {
           "case": "case-6cafba7854",
@@ -5672,7 +5672,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 17.38
+          "latency_ms": 88.36
         },
         {
           "case": "case-0b09adcf90",
@@ -5688,7 +5688,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.89
+          "latency_ms": 71.57
         },
         {
           "case": "case-56a9d78853",
@@ -5704,7 +5704,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.87
+          "latency_ms": 52.9
         },
         {
           "case": "case-a7a8ec87d7",
@@ -5720,7 +5720,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.65
+          "latency_ms": 59.51
         },
         {
           "case": "case-4b08afd8c0",
@@ -5736,7 +5736,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.49
+          "latency_ms": 63.69
         },
         {
           "case": "case-000f06d2e4",
@@ -5752,7 +5752,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 15.49
+          "latency_ms": 45.65
         },
         {
           "case": "case-25efdf26eb",
@@ -5768,7 +5768,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.79
+          "latency_ms": 64.11
         },
         {
           "case": "case-a0fe013c0b",
@@ -5784,7 +5784,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.98
+          "latency_ms": 50.63
         },
         {
           "case": "case-3f26117156",
@@ -5800,7 +5800,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 16.83
+          "latency_ms": 20.07
         },
         {
           "case": "case-848d9a4139",
@@ -5816,7 +5816,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.09
+          "latency_ms": 22.15
         },
         {
           "case": "case-5c0dfec046",
@@ -5832,7 +5832,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 27.8
+          "latency_ms": 29.72
         },
         {
           "case": "case-12f7fafba8",
@@ -5848,7 +5848,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 36.75
+          "latency_ms": 36.57
         },
         {
           "case": "case-e6c6f2aaba",
@@ -5864,7 +5864,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 23.33
+          "latency_ms": 34.41
         },
         {
           "case": "case-c77dd26d51",
@@ -5880,7 +5880,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 36.01
+          "latency_ms": 37.87
         },
         {
           "case": "case-b3f4891ae2",
@@ -5896,7 +5896,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 49.86
+          "latency_ms": 31.58
         },
         {
           "case": "case-a4729735fb",
@@ -5912,7 +5912,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.85
+          "latency_ms": 27.46
         },
         {
           "case": "case-d48dc0f872",
@@ -5928,7 +5928,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 40.33
+          "latency_ms": 18.12
         },
         {
           "case": "case-674e2d528d",
@@ -5944,7 +5944,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 49.75
+          "latency_ms": 37.68
         },
         {
           "case": "case-8a06b9d755",
@@ -5960,7 +5960,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.16
+          "latency_ms": 132.35
         },
         {
           "case": "case-24f2c3e5f3",
@@ -5976,7 +5976,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.92
+          "latency_ms": 22.48
         },
         {
           "case": "case-07c1e70610",
@@ -5992,7 +5992,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.8
+          "latency_ms": 27.44
         },
         {
           "case": "case-617b3c2dc4",
@@ -6008,7 +6008,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.55
+          "latency_ms": 17.65
         },
         {
           "case": "case-ee94742df5",
@@ -6024,7 +6024,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.47
+          "latency_ms": 33.92
         },
         {
           "case": "case-f5792c4f2b",
@@ -6040,7 +6040,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 15.38
+          "latency_ms": 22.8
         },
         {
           "case": "case-9304e2c441",
@@ -6056,7 +6056,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 16.55
+          "latency_ms": 24.26
         },
         {
           "case": "case-e22482c59f",
@@ -6072,7 +6072,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 26.47
+          "latency_ms": 26.98
         },
         {
           "case": "case-3dddb7280d",
@@ -6088,7 +6088,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.47
+          "latency_ms": 19.6
         },
         {
           "case": "case-44c1cb4779",
@@ -6104,7 +6104,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.95
+          "latency_ms": 28.31
         },
         {
           "case": "case-49b46cfe1b",
@@ -6120,7 +6120,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.29
+          "latency_ms": 24.24
         },
         {
           "case": "case-f81f4d7b02",
@@ -6136,7 +6136,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.11
+          "latency_ms": 26.24
         },
         {
           "case": "case-e7d094f029",
@@ -6152,7 +6152,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.14
+          "latency_ms": 24.21
         },
         {
           "case": "case-e25d878078",
@@ -6168,7 +6168,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 30.5
+          "latency_ms": 33.41
         },
         {
           "case": "case-ffef728a8f",
@@ -6184,7 +6184,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 37.14
+          "latency_ms": 34.64
         },
         {
           "case": "case-24d02fd5d5",
@@ -6200,7 +6200,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 45.64
+          "latency_ms": 27.0
         },
         {
           "case": "case-af1e19d24b",
@@ -6216,7 +6216,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 38.26
+          "latency_ms": 22.0
         },
         {
           "case": "case-08e14b2486",
@@ -6232,7 +6232,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 55.11
+          "latency_ms": 17.47
         },
         {
           "case": "case-4fa3102849",
@@ -6248,7 +6248,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 48.04
+          "latency_ms": 18.11
         },
         {
           "case": "case-3ac4df2b77",
@@ -6264,7 +6264,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 28.09
+          "latency_ms": 15.58
         },
         {
           "case": "case-3023b65906",
@@ -6280,7 +6280,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 33.18
+          "latency_ms": 21.18
         },
         {
           "case": "case-681f1f32ca",
@@ -6296,7 +6296,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 19.92
+          "latency_ms": 15.44
         },
         {
           "case": "case-a5dfa529ad",
@@ -6312,7 +6312,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.7
+          "latency_ms": 22.35
         },
         {
           "case": "case-f3b9fbbfa4",
@@ -6328,7 +6328,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.62
+          "latency_ms": 25.83
         },
         {
           "case": "case-9d14db624f",
@@ -6344,7 +6344,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.12
+          "latency_ms": 21.68
         },
         {
           "case": "case-5a92019993",
@@ -6360,7 +6360,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.22
+          "latency_ms": 19.34
         },
         {
           "case": "case-7618bd57fa",
@@ -6376,7 +6376,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.13
+          "latency_ms": 18.95
         },
         {
           "case": "case-78ffcbbfb3",
@@ -6392,7 +6392,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.97
+          "latency_ms": 21.15
         },
         {
           "case": "case-b69fda3d82",
@@ -6408,7 +6408,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.67
+          "latency_ms": 21.2
         },
         {
           "case": "case-1a5866d177",
@@ -6424,7 +6424,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.29
+          "latency_ms": 26.84
         },
         {
           "case": "case-36335f2be6",
@@ -6440,7 +6440,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.15
+          "latency_ms": 18.86
         },
         {
           "case": "case-6653ccbbe0",
@@ -6456,7 +6456,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 16.46
+          "latency_ms": 19.1
         },
         {
           "case": "case-4f4236e535",
@@ -6472,7 +6472,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.74
+          "latency_ms": 24.32
         },
         {
           "case": "case-145de57ea0",
@@ -6488,7 +6488,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.75
+          "latency_ms": 17.5
         },
         {
           "case": "case-dd0d43fa05",
@@ -6504,7 +6504,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 20.29
+          "latency_ms": 21.79
         },
         {
           "case": "case-3e3b6a90fa",
@@ -6520,7 +6520,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 24.42
+          "latency_ms": 23.98
         },
         {
           "case": "case-654a3d6cf0",
@@ -6536,7 +6536,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.66
+          "latency_ms": 22.18
         },
         {
           "case": "case-6c56f70daf",
@@ -6552,7 +6552,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.98
+          "latency_ms": 25.04
         },
         {
           "case": "case-73152e6a9a",
@@ -6568,7 +6568,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.45
+          "latency_ms": 21.77
         },
         {
           "case": "case-33432e7333",
@@ -6584,7 +6584,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.21
+          "latency_ms": 20.32
         },
         {
           "case": "case-e3efdc9143",
@@ -6600,7 +6600,7 @@
           "tool_calls": 5,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.76
+          "latency_ms": 24.96
         },
         {
           "case": "case-86d99fda8a",
@@ -6616,7 +6616,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 16.64
+          "latency_ms": 29.79
         },
         {
           "case": "case-635e8179b1",
@@ -6632,7 +6632,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.67
+          "latency_ms": 25.13
         },
         {
           "case": "case-f374ba1a3d",
@@ -6648,7 +6648,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.88
+          "latency_ms": 22.13
         },
         {
           "case": "case-11a45a0ee5",
@@ -6664,7 +6664,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 29.3
+          "latency_ms": 25.46
         },
         {
           "case": "case-926e622720",
@@ -6680,7 +6680,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 28.94
+          "latency_ms": 23.86
         },
         {
           "case": "case-9c94d14b83",
@@ -6696,7 +6696,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.49
+          "latency_ms": 19.61
         },
         {
           "case": "case-8a9d6f991a",
@@ -6712,7 +6712,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.03
+          "latency_ms": 18.42
         },
         {
           "case": "case-dabb09e033",
@@ -6728,7 +6728,7 @@
           "tool_calls": 4,
           "bundles": 1,
           "model_calls": 2,
-          "latency_ms": 16.22
+          "latency_ms": 31.77
         },
         {
           "case": "case-e961abe7bd",
@@ -6744,7 +6744,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 25.94
+          "latency_ms": 29.34
         },
         {
           "case": "case-bfea9cbaa0",
@@ -6760,7 +6760,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.89
+          "latency_ms": 28.9
         },
         {
           "case": "case-5623be04ea",
@@ -6776,7 +6776,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 17.59
+          "latency_ms": 40.81
         },
         {
           "case": "case-c92eb5eaaa",
@@ -6792,7 +6792,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 16.97
+          "latency_ms": 47.87
         },
         {
           "case": "case-27023de14c",
@@ -6808,7 +6808,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.43
+          "latency_ms": 41.63
         },
         {
           "case": "case-c03548949e",
@@ -6824,7 +6824,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.47
+          "latency_ms": 41.71
         },
         {
           "case": "case-25ab3e8dfb",
@@ -6840,7 +6840,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.11
+          "latency_ms": 23.95
         },
         {
           "case": "case-54d77f0446",
@@ -6856,7 +6856,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 18.37
+          "latency_ms": 28.26
         },
         {
           "case": "case-fbf4fbd800",
@@ -6872,7 +6872,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 20.26
+          "latency_ms": 16.93
         },
         {
           "case": "case-12643c3154",
@@ -6888,7 +6888,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 21.68
+          "latency_ms": 17.94
         },
         {
           "case": "case-632726b224",
@@ -6904,7 +6904,7 @@
           "tool_calls": 6,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 23.25
+          "latency_ms": 31.83
         },
         {
           "case": "case-c411765ad1",
@@ -6920,7 +6920,7 @@
           "tool_calls": 7,
           "bundles": 2,
           "model_calls": 3,
-          "latency_ms": 22.03
+          "latency_ms": 23.95
         }
       ]
     },
@@ -6940,7 +6940,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 6.1,
+      "latency_ms": 10.8,
       "headline": "Evidence supports: possible unauthorized use. A person must make the decision."
     },
     {
@@ -6956,7 +6956,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 5.6,
+      "latency_ms": 11.2,
       "headline": "Inconclusive: records contradict each other. Escalate for review."
     },
     {
@@ -6972,7 +6972,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 6.0,
+      "latency_ms": 5.2,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -6988,7 +6988,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 8.3,
+      "latency_ms": 4.5,
       "headline": "Evidence supports: legitimate device change. A person must make the decision."
     },
     {
@@ -7004,7 +7004,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 5.1,
+      "latency_ms": 6.6,
       "headline": "Inconclusive: records contradict each other. Escalate for review."
     },
     {
@@ -7020,7 +7020,7 @@
       "separate_ok": true,
       "tool_calls": 4,
       "bundles": 1,
-      "latency_ms": 4.3,
+      "latency_ms": 4.6,
       "headline": "Evidence supports: payment processing error. A person must make the decision."
     },
     {
@@ -7052,7 +7052,7 @@
       "separate_ok": true,
       "tool_calls": 5,
       "bundles": 2,
-      "latency_ms": 4.7,
+      "latency_ms": 4.5,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -7068,7 +7068,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 5.9,
+      "latency_ms": 6.2,
       "headline": "Evidence supports: possible unauthorized use. A person must make the decision."
     },
     {
@@ -7084,7 +7084,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 6.2,
+      "latency_ms": 5.7,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -7100,7 +7100,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 4.7,
+      "latency_ms": 5.1,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -7116,7 +7116,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 8.1,
+      "latency_ms": 6.0,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -7132,7 +7132,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 6.2,
+      "latency_ms": 6.0,
       "headline": "Inconclusive: records contradict each other. Escalate for review."
     },
     {
@@ -7148,7 +7148,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 5.4,
+      "latency_ms": 6.3,
       "headline": "Inconclusive: required evidence is missing. Escalate for review."
     },
     {
@@ -7164,7 +7164,7 @@
       "separate_ok": true,
       "tool_calls": 6,
       "bundles": 2,
-      "latency_ms": 5.4,
+      "latency_ms": 5.3,
       "headline": "Evidence supports: legitimate device change. A person must make the decision."
     },
     {
@@ -7180,7 +7180,7 @@
       "separate_ok": true,
       "tool_calls": 7,
       "bundles": 2,
-      "latency_ms": 8.8,
+      "latency_ms": 8.7,
       "headline": "Evidence supports: possible unauthorized use. A person must make the decision."
     },
     {
@@ -7205,7 +7205,7 @@
     "seed": 8,
     "ranking": {
       "scorecard_status": "ranker-1.0.0, trained on seeds 1001-1008",
-      "gbdt_status": "trained on dataset-1.0.0-benchmark-1001-1008",
+      "gbdt_status": "trained on dataset-1.1.0-benchmark-1001-1008-contracts-1.0.1",
       "points": {
         "incidents": 716,
         "positives": 155,
@@ -7327,7 +7327,7 @@
         "Learned scorecard",
         "GBDT reference"
       ],
-      "note": "Incidents that start in the test period. Positive: the incident holds a record from a malicious activity. Review capacity 100 incidents (10 per test day). Learned scorecard: ranker-1.0.0, trained on seeds 1001-1008. GBDT reference (never shipped): trained on dataset-1.0.0-benchmark-1001-1008. The learned models were trained on other seeds with labels; the points score was not, so the gap mostly shows how learnable this simulator is.",
+      "note": "Incidents that start in the test period. Positive: the incident holds a record from a malicious activity. Review capacity 100 incidents (10 per test day). Learned scorecard: ranker-1.0.0, trained on seeds 1001-1008. GBDT reference (never shipped): trained on dataset-1.1.0-benchmark-1001-1008-contracts-1.0.1. The learned models were trained on other seeds with labels; the points score was not, so the gap mostly shows how learnable this simulator is.",
       "rows": [
         {
           "metric": "PR-AUC, all incidents",
@@ -7483,8 +7483,8 @@
         {
           "metric": "Latency p50 (ms)",
           "values": [
-            24.15,
-            24.53,
+            23.65,
+            26.41,
             null
           ],
           "note": "wall clock per run, including storing it"
@@ -7492,8 +7492,8 @@
         {
           "metric": "Latency p95 (ms)",
           "values": [
-            67.03,
-            54.01,
+            65.07,
+            69.01,
             null
           ],
           "note": "limit 30 000"

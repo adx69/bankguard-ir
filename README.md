@@ -45,7 +45,7 @@ All data is synthetic, from a fictional bank. There are no bank integrations, ac
 | Check-picker macro F1, fixed order → learned tree | 0.920 → 0.923 | the tree only picks which checks to open; contracts decide |
 | Stress test macro F1, fixed order → learned tree | 0.942 → 0.928 | same unseen world; shows whether its choices carry over |
 | Grouping pairwise precision / recall | 0.997 / 1.000 | 0 incidents mix customers |
-| Latency p50 / p95 | 24 ms / 67 ms | per investigation on CPU, limit 30 s |
+| Latency p50 / p95 | 24 ms / 65 ms | per investigation on CPU, limit 30 s |
 | Hand-authored cases | 15 / 17 | misses are documented limitations |
 | Local-model agent | unavailable | no model on the build machine; never reported as zero |
 

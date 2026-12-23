@@ -1,6 +1,6 @@
 # Evidence contracts. A hypothesis is supported only when every slot is filled by a cited finding
 # and no contradicting finding exists. A missing record fills nothing.
-version = "contracts-1.0.0"
+version = "contracts-1.0.1"  # 1.0.1: model_call_timeout_seconds 8 -> 12 for a 4-CPU server; contracts unchanged
 
 [hypotheses.unauthorized_use]
 title = "Possible unauthorized use"
@@ -68,6 +68,6 @@ bundles = 2
 tool_calls = 10
 deadline_seconds = 30.0
 fallback_reserve_seconds = 5.0
-model_call_timeout_seconds = 8.0
+model_call_timeout_seconds = 12.0  # each call; the whole run still stops at deadline_seconds
 row_limit = 200
 history_days = 30

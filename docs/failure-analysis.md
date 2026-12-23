@@ -66,5 +66,6 @@ No full benchmark has run in agent mode yet, so the benchmark shows agent result
   demo incidents and on 89.2% of the held-out unseen sets. The sets it still misses are mostly ones where a
   device seen before appears alongside other session or related-account findings. Any miss is still overruled
   by the contract.
-- **Time on a small CPU.** On the 4-CPU server, the conclusion call takes about 5 s and has reached 7.9 s,
-  against an 8 s per-call limit. Runs that pass it fall back to the deterministic checks. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
+- **Time on a small CPU.** On the shared 4-CPU server a model call takes 1 to 11 s, depending on load. At the
+  first 8 s per-call limit, up to half the runs fell back on a slow spell. At 12 s (`contracts-1.0.1`), 1 run
+  in 22 did. Runs that pass the limit fall back to the deterministic checks, and no run passes 30 s. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.

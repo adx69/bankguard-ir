@@ -68,8 +68,9 @@ Outputs:
 
 ## 4. Check the fine-tuned model's speed on this CPU
 
-The app's 30-second budget covers a whole run, including three model calls. Measure on the real machine
-before you enable the model:
+The app's 30-second budget covers a whole run, including three model calls. Each call may take up to 12 s
+(`model_call_timeout_seconds` in `config/contracts.toml`, raised from 8 s in `contracts-1.0.1`), and 5 s of the
+30 are kept for the fallback, so no run lasts longer. Measure on the real machine before you enable the model:
 
 ```bash
 training/drive.sh pull-model <run>
@@ -104,6 +105,11 @@ saw (8 sets missed, listed in `choice_eval.json`). Check choices were as before:
 conclusions matched the contract, including the two that `e1` got wrong. With the real limits, 9 finished as
 agent runs and 2 fell back because a first call passed the 8 s limit. The conclusion call took 5.3 s at the
 median and 7.9 s at most, so on this CPU the 8 s per-call limit is tight.
+
+`contracts-1.0.1` raised the per-call limit to 12 s. Two more passes over the same 11 incidents (22 runs) gave
+21 agent runs and 1 fallback, where a conclusion call passed 12 s. Every conclusion matched the contract. The
+server was slower during these passes: 10 of the 22 runs had a call over 8 s, so the old limit would have sent
+about half of them to the fallback. The longest run took 23.7 s of its 30 s.
 
 ## What to expect
 
