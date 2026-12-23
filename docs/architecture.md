@@ -55,7 +55,7 @@ flowchart LR
 flowchart LR
   W[Seeds 1001-1008, separate worlds] --> DS[bankguard dataset]
   DS --> IC[incidents.csv: features + labels]
-  DS --> PJ[planner.jsonl: oracle check choices]
+  DS --> PJ[planner.jsonl: oracle check choices, contract-labelled conclusions]
   IC --> TR[train-ranker] --> RJ[(config/models/ranker.json)]
   PJ --> TP[train-planner] --> PT[(config/models/planner-tree.json)]
   PJ -.optional.-> CO[Colab LoRA fine-tune] -.-> GG[GGUF for local Ollama]

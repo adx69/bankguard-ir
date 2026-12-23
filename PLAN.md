@@ -9,12 +9,13 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 ## Checkpoint
 
 - **State (2026-12-23, server):** M0 to M6 on `main`. M6 added: mule payees and the fan-in rule, network view and payment rings, training datasets, the learned scorecard and learned check-picker, the stress world, and the monitoring, backtesting and analytics pages. The Colab fine-tune (`planner-qwen05-r16-e1`) has been run and checked on this CPU.
-- **Verified:** 138 tests pass, ruff clean. Final benchmark regenerated `benchmarks/results` and the README block (seed 7, 4 CPUs, about 4 min). Keyboard-only browser check in real Chromium across the main flow and the network, analytics, monitoring and backtest pages: no requests outside the app, no console errors. Drive folders created.
+- **Verified:** 142 tests pass, ruff clean. Final benchmark regenerated `benchmarks/results` and the README block (seed 7, 4 CPUs, about 4 min). Keyboard-only browser check in real Chromium across the main flow and the network, analytics, monitoring and backtest pages: no requests outside the app, no console errors. Drive folders created.
 - **Fine-tune (2026-12-23):** Qwen2.5-0.5B LoRA on a Colab T4. On held-out seeds 1007-1008 (600 examples; `var/colab-results/planner-qwen05-r16-e1/choice_eval.json`) every reply was valid. It matched the oracle on 100% of Plan steps (fixed order also 100%), 93.5% of Assess steps (fixed order 90.8%) and 100% of Conclude steps.
 - **CPU check (2026-12-23, this server, no GPU):** model load 5.7 s; six disputed incidents took 7.7-13.4 s each, inside the 30 s budget. Three finished as true agent runs. One fell back because a single call passed the 8 s per-call limit. Two fell back because the model's conclusion disagreed with the evidence contract; the deterministic contract set the outcome, as designed. Six runs are a spot check, not a benchmark.
+- **Diagnosis and fix (2026-12-23, ADR-0007):** both disagreements had a finding set (customer approval with SMS-only enrolment) that never occurred in training: dataset 1.0.0 drew conclusions only from oracle replays, which reach 19 sets. Dataset 1.1.0 (`var/datasets/dataset-1.1.0-benchmark-1001-1008`) adds 1,264 contract-labelled conclusions over all 328 reachable sets, 45 of them held out, and each finding in the prompt now lists the explanations it supports and contradicts. Worlds, `incidents.csv` and the retrained tree are identical to 1.0.0, so the shipped scorecard and tree are unchanged. The prompt changed, so `e1` no longer matches the app.
 - **Not verified:** a full benchmark in agent mode, so the README's agent column stays unavailable. The notebook's optional Ollama-on-Colab section (fixed after it failed to install Ollama, not rerun). The CI workflow on GitHub. Browsers other than Chromium; screen readers.
 - **Drive (2026-12-21):** the dataset (checked with `rclone check`, 0 differences), the code archive of commit `2b2ea27` and the notebook are in `gdrive-simplyadx:Projects/BankGuard-IR` (`20_data/synthetic/`, `10_code/`, `30_notebooks/`).
-- **Next step:** decide whether to measure agent mode in full (`BANKGUARD_OLLAMA_MODEL=bankguard-planner uv run bankguard benchmark` with the test Ollama container running), and look at why live Conclude answers disagree with the contract more often than on the held-out set.
+- **Next step:** run `30_notebooks/colab_planner_lora.ipynb` on a T4 (run `planner-qwen05-r16-e2`, dataset 1.1.0). Then `training/drive.sh pull-model planner-qwen05-r16-e2` and rerun the live check on the demo world; the two overruled cases are `inc_4d06720a2148` and `inc_b1e7d93f6668`.
 - **Next failing test:** none.
 - **Recovery command:** `uv sync && uv run pytest -q`
 
@@ -64,6 +65,7 @@ Numbers are never written here by hand; they live in `benchmarks/results/` and a
 - [x] Learned scorecard ranker (JSON weights, per-feature contributions) against the points score and a GBDT reference, plus a stress world (`benchmark-stealth`)
 - [x] Learned check-picker: oracle labels and a CPU decision-tree policy, in the CLI, the workspace and the benchmark
 - [x] Colab LoRA fine-tune of a small model and its CPU latency check (`planner-qwen05-r16-e1`; results in the checkpoint above)
+- [ ] Retrain the fine-tune on dataset 1.1.0 (`planner-qwen05-r16-e2`): held-out unseen finding sets scored, and no contract overrules on the demo world's disputed incidents
 - [x] Model monitoring page (drift, score distributions, model cards)
 - [x] Rule backtesting lab
 - [x] Analytics dashboard

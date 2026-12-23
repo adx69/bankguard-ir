@@ -6,7 +6,7 @@ Two models learn from labelled synthetic worlds. Neither one is used to decide a
 |---|---|---|---|
 | Learned scorecard | Gives a second-opinion risk for each incident, with per-feature contributions | CPU, seconds | `src/bankguard/config/models/ranker.json` |
 | Learned check-picker (tree) | Chooses which checks to open; the contracts still decide the outcome | CPU, seconds | `src/bankguard/config/models/planner-tree.json` |
-| Fine-tuned small LLM (optional) | Plays the same role as the tree, through the local-model adapter | Colab GPU, 20–40 min | Drive `50_models/finetuned/<run>/` |
+| Fine-tuned small LLM (optional) | Plays the same role as the tree, through the local-model adapter | Colab GPU, 40–60 min | Drive `50_models/finetuned/<run>/` |
 
 Both JSON files record the versions they were trained for: rules, scoring, contracts and generator. When a
 version changes, the app stops using the file and says why. Retrain the file; never edit it by hand.
@@ -26,6 +26,10 @@ seed in `config/evaluation.toml` are refused, so the training data never contain
 - `planner.jsonl`: oracle decisions. For each disputed case every short check sequence is tried, and the
   one that reaches the expected outcome while citing the most supporting records is kept. Ties go to the
   fixed order. Each decision is stored as the system prompt and payload the app sends, plus the reply.
+  After the replays come contract-labelled conclusions: every set of findings a run can reach (328 sets, from
+  one dispute reason and up to two checks), each labelled by the same contract code the engine uses. The worlds
+  alone produce only 19 sets. About one in seven sets that never occur in the worlds is marked `holdout`, and
+  the notebook never trains on those.
 - `cases.jsonl` and `manifest.json`: per-case metadata, versions and SHA-256 checksums.
 
 ## 2. Train on the CPU
@@ -56,7 +60,8 @@ training/drive.sh push-code            # git archive HEAD → 10_code/, notebook
 Outputs:
 
 - `60_results/<run>/choice_eval.json`: valid-reply and oracle-agreement rates on held-out seeds, beside the
-  fixed order's rate.
+  fixed order's rate, and `Conclude_unseen_sets`: conclusions on the held-out finding sets, with any misses
+  listed by set.
 - `50_models/finetuned/<run>/`: `model.gguf` (q8_0), `Modelfile` and `card.json`.
 - `60_results/<run>/benchmark/`: only if you run the optional last section. That is a full benchmark with
   the model on the GPU; keep it apart from the CPU results in the repository.
@@ -82,6 +87,14 @@ First run on the 4-CPU server with no GPU (`planner-qwen05-r16-e1`, six disputed
 model took 5.7 s and each investigation 7.7-13.4 s. Three finished as agent runs. One fell back on the 8 s
 per-call limit, and two because the model's conclusion disagreed with the evidence contract. A spot check,
 not a benchmark.
+
+Both disagreements had the same findings: the customer approved the payment, but the device was enrolled with
+only an SMS code. Each finding rules out one explanation, so the contract says inconclusive; the model said
+legitimate device change. That set never appeared in dataset 1.0.0, whose conclusions came only from oracle
+replays (19 sets). The model had memorised those sets and copied the nearest one. Dataset 1.1.0 adds the
+contract-labelled conclusions above and gives each finding in the prompt the explanations it supports and
+contradicts. The prompt changed, so a model fine-tuned on 1.0.0 (`planner-qwen05-r16-e1`) no longer matches
+the app: train `planner-qwen05-r16-e2` from 1.1.0.
 
 ## What to expect
 

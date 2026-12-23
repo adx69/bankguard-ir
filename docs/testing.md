@@ -28,6 +28,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the tests with coverage, and a contai
 | Benchmark output: shape, unavailable stays null, counts add up; learned columns scored on the same incidents; stress test wiring | `tests/test_evaluation.py` |
 | Payee fan-in is prior-only, needs arrived records, never joins two customers; rings separate a mule from a new shop; an address is context only | `tests/test_network.py` |
 | Learned models: shipped files match the configuration, stale files switch off, contributions add up, the tree never opens a closed check, a learned run keeps contracts, budgets and citations, datasets refuse held-out seeds | `tests/test_learned.py` |
+| Contract-labelled conclusions: every reachable finding set, no two readings of one record, sets seen in the worlds never held out, generated prompts identical to a live run's | `tests/test_grid.py` |
 | PSI and its bands, backtest bounds and types, a backtest saves nothing, summaries match the tables, chart geometry (bar cap, stacking, axis steps) | `tests/test_analytics.py` |
 | Learned risk is labelled as a second opinion; the learned check-picker runs from the workspace; analytics, monitoring and backtest pages | `tests/test_web.py` |
 

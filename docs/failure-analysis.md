@@ -53,4 +53,13 @@ Numbers for this section are in [benchmark.md](../benchmarks/results/benchmark.m
 
 ## Local model
 
-No local model was available on the build machines, so there are no agent-mode results. The benchmark shows them as unavailable, not zero. The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
+No full benchmark has run in agent mode yet, so the benchmark shows agent results as unavailable, not zero.
+
+- **The first fine-tune memorised its conclusions.** `planner-qwen05-r16-e1` scored 100% on held-out worlds but
+  failed two of six live demo cases. Both had a customer approval and a weak (SMS-only) enrolment, which rule out
+  one explanation each, so the contract said inconclusive. The model said legitimate device change. Its training
+  conclusions came only from oracle replays, which cover 19 finding sets, and the held-out worlds produced the
+  same 19, so the test could not see the gap. The contract overruled the model and the deterministic checks
+  finished both runs, as designed. Dataset 1.1.0 labels all 328 reachable sets from the contract, holds some out
+  to measure unseen sets, and puts each finding's supported and contradicted explanations in the prompt
+  ([ADR-0007](adr/0007-contract-labelled-conclusions.md)). The fake adapters used in tests cover invalid IDs, fabricated citations, timeouts, a missing model and budget exhaustion; their outputs are labelled fake wherever they appear.
